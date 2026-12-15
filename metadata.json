@@ -1,0 +1,6 @@
+{
+  "name": "KJL Workflows Studio",
+  "description": "Studio de programmation visuelle nodal et d'automatisation AutoCAD brique par brique avec moteur NLP et Bridge C#/.NET.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
