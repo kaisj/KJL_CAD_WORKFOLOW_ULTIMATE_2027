@@ -6,11 +6,54 @@
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --bg-app: #eef1f8;
+    --bg-glow-1: rgba(139, 92, 246, 0.10);
+    --bg-glow-2: rgba(34, 211, 238, 0.10);
+    --panel-bg: rgba(255, 255, 255, 0.82);
+    --panel-bg-solid: #ffffff;
+    --panel-border: rgba(15, 23, 42, 0.10);
+    --panel-border-strong: rgba(15, 23, 42, 0.16);
+    --field-bg: rgba(241, 245, 249, 0.9);
+    --field-border: rgba(15, 23, 42, 0.16);
+    --field-focus: rgba(99, 102, 241, 0.45);
+    --text-primary: #0b1120;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --accent-1: #7c3aed;
+    --accent-2: #4f46e5;
+    --accent-3: #22d3ee;
+    --shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -12px rgba(15, 23, 42, 0.18);
+    --shadow-pop: 0 12px 40px -12px rgba(15, 23, 42, 0.35);
+  }
+
+  .dark {
+    --bg-app: #06080f;
+    --bg-glow-1: rgba(124, 58, 237, 0.16);
+    --bg-glow-2: rgba(34, 211, 238, 0.10);
+    --panel-bg: rgba(17, 24, 39, 0.66);
+    --panel-bg-solid: #0e1420;
+    --panel-border: rgba(148, 163, 184, 0.14);
+    --panel-border-strong: rgba(148, 163, 184, 0.24);
+    --field-bg: rgba(8, 12, 22, 0.75);
+    --field-border: rgba(148, 163, 184, 0.20);
+    --field-focus: rgba(129, 140, 248, 0.55);
+    --text-primary: #e8ecf8;
+    --text-secondary: #9aa7c2;
+    --text-muted: #5d6b8a;
+    --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+    --shadow-pop: 0 20px 60px -16px rgba(0, 0, 0, 0.8);
+  }
+
+  html, body, #root {
+    height: 100%;
   }
 
   body {
     font-family: var(--font-sans);
     overflow-x: hidden;
+    color: var(--text-primary);
+    background-color: var(--bg-app);
   }
 
   h1, h2, h3, h4, .font-display {
@@ -20,51 +63,351 @@
   code, pre, .font-mono {
     font-family: var(--font-mono);
   }
-}
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
+  ::selection {
+    background: rgba(139, 92, 246, 0.35);
+    color: #fff;
+  }
 
-/* CAD Drafting Dot/Grid Canvas Background */
-.cad-grid-bg {
-  background-color: #f8fafc;
-  background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
-    linear-gradient(to right, rgba(15, 23, 42, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.09) 1px, transparent 1px);
-  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
-}
+  input[type='checkbox'] {
+    accent-color: var(--accent-1);
+  }
 
-.dark .cad-grid-bg {
-  background-color: #0b0f14;
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-    linear-gradient(to right, rgba(148, 163, 184, 0.1) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.1) 1px, transparent 1px);
-  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
-}
-
-@keyframes flowDash {
-  to {
-    stroke-dashoffset: -24;
+  input[type='range'] {
+    accent-color: var(--accent-1);
   }
 }
 
+/* ============================================================
+   Design system primitives
+   ============================================================ */
+
+/* Glass panel surface */
+.panel {
+  background: var(--panel-bg);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--shadow-panel);
+}
+
+.panel-solid {
+  background: var(--panel-bg-solid);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--shadow-panel);
+}
+
+/* Unified form field (input / select / textarea) */
+.field {
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  color: var(--text-primary);
+  border-radius: 10px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.field::placeholder {
+  color: var(--text-muted);
+}
+.field:hover {
+  border-color: var(--panel-border-strong);
+}
+.field:focus {
+  outline: none;
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 3px var(--field-focus);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  line-height: 1;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease,
+    border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 55%, #0ea5e9 130%);
+  color: #fff;
+  box-shadow: 0 4px 18px -6px rgba(124, 58, 237, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 6px 26px -6px rgba(124, 58, 237, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  filter: brightness(1.08);
+}
+
+.btn-ghost {
+  background: var(--field-bg);
+  border-color: var(--panel-border);
+  color: var(--text-primary);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--panel-border-strong);
+  background: var(--panel-bg);
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.25);
+}
+
+.btn-soft {
+  background: rgba(124, 58, 237, 0.12);
+  border-color: rgba(124, 58, 237, 0.30);
+  color: var(--accent-1);
+}
+.dark .btn-soft {
+  color: #c4b5fd;
+}
+.btn-soft:hover:not(:disabled) {
+  background: rgba(124, 58, 237, 0.2);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #059669, #10b981);
+  color: #fff;
+  box-shadow: 0 4px 18px -6px rgba(16, 185, 129, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.btn-success:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 6px 26px -6px rgba(16, 185, 129, 0.7);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #dc2626, #ef4444);
+  color: #fff;
+  box-shadow: 0 4px 18px -6px rgba(239, 68, 68, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.btn-danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+/* Small icon-only square button */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: var(--field-bg);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.icon-btn:hover:not(:disabled) {
+  color: var(--text-primary);
+  border-color: var(--panel-border-strong);
+  background: var(--panel-bg);
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.3);
+  transform: translateY(-1px);
+}
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.icon-btn.danger:hover:not(:disabled) {
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.08);
+}
+.icon-btn.active {
+  color: var(--accent-1);
+  border-color: rgba(124, 58, 237, 0.45);
+  background: rgba(124, 58, 237, 0.12);
+}
+.dark .icon-btn.active {
+  color: #a78bfa;
+}
+
+/* Chip / tag */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--field-bg);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all 0.18s ease;
+}
+.chip:hover {
+  border-color: var(--panel-border-strong);
+  color: var(--text-primary);
+}
+
+/* Tab pill (segmented control item) */
+.tab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.tab-pill:hover {
+  color: var(--text-primary);
+}
+.tab-pill.active {
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: #fff;
+  box-shadow: 0 4px 14px -4px rgba(124, 58, 237, 0.6);
+}
+
+/* Card hover lift */
+.lift {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-pop);
+}
+
+/* ============================================================
+   Canvas / CAD grid background with ambient glows
+   ============================================================ */
+.cad-grid-bg {
+  background-color: var(--bg-app);
+  background-image:
+    radial-gradient(ellipse 60% 50% at 15% -10%, var(--bg-glow-1), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 90% 110%, var(--bg-glow-2), transparent 60%),
+    linear-gradient(to right, rgba(100, 116, 139, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 116, 139, 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgba(100, 116, 139, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 116, 139, 0.09) 1px, transparent 1px);
+  background-size: auto, auto, 22px 22px, 22px 22px, 110px 110px, 110px 110px;
+}
+
+.dark .cad-grid-bg {
+  background-image:
+    radial-gradient(ellipse 60% 50% at 15% -10%, var(--bg-glow-1), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 90% 110%, var(--bg-glow-2), transparent 60%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to right, rgba(148, 163, 184, 0.10) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.10) 1px, transparent 1px);
+  background-size: auto, auto, 22px 22px, 22px 22px, 110px 110px, 110px 110px;
+}
+
+/* ============================================================
+   Node status glows on the graph canvas
+   ============================================================ */
+.node-glow-running {
+  box-shadow: 0 0 0 1.5px rgba(99, 102, 241, 0.65), 0 0 28px -2px rgba(99, 102, 241, 0.55),
+    0 8px 24px -10px rgba(0, 0, 0, 0.5);
+  animation: nodeGlowPulse 1.4s ease-in-out infinite;
+}
+.node-glow-waiting {
+  box-shadow: 0 0 0 1.5px rgba(245, 158, 11, 0.7), 0 0 24px -4px rgba(245, 158, 11, 0.45);
+}
+.node-glow-error {
+  box-shadow: 0 0 0 1.5px rgba(239, 68, 68, 0.7), 0 0 24px -4px rgba(239, 68, 68, 0.5);
+}
+.node-glow-success {
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.4), 0 0 18px -6px rgba(16, 185, 129, 0.35);
+}
+
+@keyframes nodeGlowPulse {
+  0%, 100% { box-shadow: 0 0 0 1.5px rgba(99, 102, 241, 0.65), 0 0 22px -4px rgba(99, 102, 241, 0.4); }
+  50% { box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.9), 0 0 38px -2px rgba(99, 102, 241, 0.7); }
+}
+
+@keyframes wireFlow {
+  to { stroke-dashoffset: -24; }
+}
 .wire-animated {
   stroke-dasharray: 6 6;
-  animation: flowDash 0.8s linear infinite;
+  animation: wireFlow 0.8s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wire-animated {
+  .wire-animated,
+  .node-glow-running {
     animation: none;
   }
 }
 
-/* Subtle slim scrollbars for high-density CAD panels */
+/* ============================================================
+   Entrance & feedback animations
+   ============================================================ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.anim-fade-up { animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-fade-in { animation: fadeIn 0.3s ease both; }
+.anim-pop { animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-slide-right { animation: slideInRight 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-float { animation: floatSlow 5s ease-in-out infinite; }
+.anim-pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+
+.shimmer-text {
+  background: linear-gradient(90deg, var(--text-secondary) 0%, var(--text-primary) 40%, var(--text-secondary) 80%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.4s linear infinite;
+}
+
+/* Gradient brand text */
+.text-gradient {
+  background: linear-gradient(120deg, var(--accent-1), var(--accent-2) 55%, var(--accent-3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ============================================================
+   Scrollbars
+   ============================================================ */
 .cad-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -73,9 +416,19 @@
   background: transparent;
 }
 .cad-scroll::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
-  border-radius: 3px;
+  background: var(--panel-border-strong);
+  border-radius: 999px;
 }
 .cad-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.45);
+  background: var(--text-muted);
+}
+
+/* Thin scrollbars for the whole app */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-border-strong) transparent;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

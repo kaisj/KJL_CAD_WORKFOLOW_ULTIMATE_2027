@@ -89,10 +89,10 @@ OUT = [
   );
 
   return (
-    <div className="flex-1 flex min-h-0 bg-slate-50 dark:bg-[#0D1117]">
+    <div className="flex-1 flex min-h-0 bg-[color:var(--bg-app)]">
       {/* Left Studio Selector */}
-      <aside className="w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] p-3 space-y-1">
-        <div className="px-2 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+      <aside className="w-64 shrink-0 border-r border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl p-3.5 space-y-1.5">
+        <div className="px-2 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[color:var(--text-muted)]">
           Ateliers spécialisés (Briques)
         </div>
         {STUDIO_NAV.map((item) => (
@@ -100,10 +100,10 @@ OUT = [
             key={item.id}
             type="button"
             onClick={() => setActiveStudio(item.id)}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
+            className={`lift w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
               activeStudio === item.id
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-600/40'
+                : 'text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)] hover:bg-[color:var(--field-bg)] border border-transparent hover:border-[color:var(--panel-border)]'
             }`}
           >
             {item.icon}
@@ -119,10 +119,10 @@ OUT = [
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                  <h2 className="text-lg font-bold text-[color:var(--text-primary)]">
                     Atelier Sélection & Requête DWG
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[color:var(--text-muted)]">
                     Testez vos critères de filtrage sur le dessin puis injectez la brique configurée dans le graphe.
                   </p>
                 </div>
@@ -136,33 +136,33 @@ OUT = [
                       maxResults: 500,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md bg-blue-600 text-white hover:bg-blue-500"
+                  className="btn btn-primary !px-4 !py-2 !text-xs"
                 >
                   <ArrowUpRight className="w-3.5 h-3.5" />
                   Envoyer vers Workflows Studio
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151B24]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 panel !rounded-2xl p-4">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">
                     Filtre Calque
                   </label>
                   <input
                     type="text"
                     value={layerFilter}
                     onChange={(e) => setLayerFilter(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14]"
+                    className="w-full field w-full px-3 py-2 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">
                     Type d'entité
                   </label>
                   <select
                     value={typeFilter}
                     onChange={(e) => setTypeFilter(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14]"
+                    className="w-full field w-full px-3 py-2 text-xs"
                   >
                     {AUTOCAD_ENTITY_SELECT_OPTIONS.map((t) => (
                       <option key={t.value} value={t.value}>
@@ -172,15 +172,15 @@ OUT = [
                   </select>
                 </div>
                 <div className="flex items-end">
-                  <div className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                  <div className="text-xs text-[color:var(--text-secondary)] tabular-nums">
                     Résultat aperçu : <strong>{filteredEntities.length}</strong> entité(s)
                   </div>
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151B24]">
+              <div className="overflow-x-auto panel !rounded-2xl">
                 <table className="w-full text-xs text-left tabular-nums">
-                  <thead className="bg-slate-50 dark:bg-[#11161F] text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                  <thead className="bg-[color:var(--field-bg)] text-[color:var(--text-muted)] border-b border-[color:var(--panel-border)]">
                     <tr>
                       <th className="px-3 py-2 font-semibold">Handle</th>
                       <th className="px-3 py-2 font-semibold">Type</th>
@@ -190,7 +190,7 @@ OUT = [
                       <th className="px-3 py-2 font-semibold text-right">Y</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-[color:var(--panel-border)]">
                     {filteredEntities.map((e) => (
                       <tr key={e.handle}>
                         <td className="px-3 py-2 font-mono">{e.handle}</td>
@@ -211,10 +211,10 @@ OUT = [
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                  <h2 className="text-lg font-bold text-[color:var(--text-primary)]">
                     Atelier Géométrie & Calepinage Polyligne
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[color:var(--text-muted)]">
                     Paramétrez la distribution de blocs le long d’une polyligne avec alignement tangent et numérotation.
                   </p>
                 </div>
@@ -234,39 +234,39 @@ OUT = [
                       padding: 2,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md bg-blue-600 text-white hover:bg-blue-500"
+                  className="btn btn-primary !px-4 !py-2 !text-xs"
                 >
                   <ArrowUpRight className="w-3.5 h-3.5" />
                   Ajouter brique Calepinage
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151B24]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 panel !rounded-2xl p-4">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Nom du bloc</label>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">Nom du bloc</label>
                   <input
                     type="text"
                     value={calepinBlock}
                     onChange={(e) => setCalepinBlock(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14]"
+                    className="w-full field w-full px-3 py-2 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Pas (mètres)</label>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">Pas (mètres)</label>
                   <input
                     type="number"
                     value={calepinStep}
                     onChange={(e) => setCalepinStep(Number(e.target.value))}
-                    className="w-full px-2.5 py-1.5 text-xs font-mono rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14]"
+                    className="w-full field w-full px-3 py-2 text-xs font-mono tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Préfixe attribut</label>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">Préfixe attribut</label>
                   <input
                     type="text"
                     value={calepinPrefix}
                     onChange={(e) => setCalepinPrefix(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14]"
+                    className="w-full field w-full px-3 py-2 text-xs"
                   />
                 </div>
               </div>
@@ -277,10 +277,10 @@ OUT = [
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                  <h2 className="text-lg font-bold text-[color:var(--text-primary)]">
                     Atelier Calques & Audit Charte QA/QC
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[color:var(--text-muted)]">
                     Contrôlez vos calques actifs et créez une brique de validation de charte graphique.
                   </p>
                 </div>
@@ -294,25 +294,25 @@ OUT = [
                       maxUnplacedIssues: 0,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md bg-blue-600 text-white hover:bg-blue-500"
+                  className="btn btn-primary !px-4 !py-2 !text-xs"
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Ajouter brique QA/QC
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151B24]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 panel !rounded-2xl p-4">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Préfixe calque obligatoire</label>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">Préfixe calque obligatoire</label>
                   <input
                     type="text"
                     value={requiredPrefix}
                     onChange={(e) => setRequiredPrefix(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14]"
+                    className="w-full field w-full px-3 py-2 text-xs"
                   />
                 </div>
                 <div className="flex items-end">
-                  <label className="flex items-center gap-2 text-xs cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs font-medium text-[color:var(--text-primary)] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={enforceByLayer}
@@ -323,9 +323,9 @@ OUT = [
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151B24]">
+              <div className="overflow-x-auto panel !rounded-2xl">
                 <table className="w-full text-xs text-left tabular-nums">
-                  <thead className="bg-slate-50 dark:bg-[#11161F] text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                  <thead className="bg-[color:var(--field-bg)] text-[color:var(--text-muted)] border-b border-[color:var(--panel-border)]">
                     <tr>
                       <th className="px-3 py-2 font-semibold">Calque</th>
                       <th className="px-3 py-2 font-semibold">Couleur</th>
@@ -334,7 +334,7 @@ OUT = [
                       <th className="px-3 py-2 font-semibold text-right">Surface (m²)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-[color:var(--panel-border)]">
                     {SIMULATED_LAYERS.map((l) => (
                       <tr key={l.name}>
                         <td className="px-3 py-2 font-mono">{l.name}</td>
@@ -354,10 +354,10 @@ OUT = [
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                  <h2 className="text-lg font-bold text-[color:var(--text-primary)]">
                     Atelier Blocs & Substitution
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[color:var(--text-muted)]">
                     Préparez un remplacement de blocs avec conservation des attributs et rotations.
                   </p>
                 </div>
@@ -375,30 +375,30 @@ OUT = [
                       purgeOldBlocks: true,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md bg-blue-600 text-white hover:bg-blue-500"
+                  className="btn btn-primary !px-4 !py-2 !text-xs"
                 >
                   <ArrowUpRight className="w-3.5 h-3.5" />
                   Ajouter brique Remplacer Blocs
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151B24]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 panel !rounded-2xl p-4">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Bloc(s) source</label>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">Bloc(s) source</label>
                   <input
                     type="text"
                     value={sourceBlock}
                     onChange={(e) => setSourceBlock(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14]"
+                    className="w-full field w-full px-3 py-2 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Bloc cible</label>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">Bloc cible</label>
                   <input
                     type="text"
                     value={targetBlock}
                     onChange={(e) => setTargetBlock(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14]"
+                    className="w-full field w-full px-3 py-2 text-xs"
                   />
                 </div>
               </div>
@@ -409,10 +409,10 @@ OUT = [
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                  <h2 className="text-lg font-bold text-[color:var(--text-primary)]">
                     Laboratoire Python & AutoLISP Manuel
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[color:var(--text-muted)]">
                     Écrivez vos scripts brique par brique et injectez-les directement comme nœud exécutable dans votre graphe.
                   </p>
                 </div>
@@ -433,7 +433,7 @@ OUT = [
                       });
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md bg-blue-600 text-white hover:bg-blue-500"
+                  className="btn btn-primary !px-4 !py-2 !text-xs"
                 >
                   <ArrowUpRight className="w-3.5 h-3.5" />
                   Créer brique Code dans Workflows
@@ -447,10 +447,8 @@ OUT = [
                     setScriptLang('python');
                     setScriptCode(`# Script Python Dynamo-style (IN_ENTITIES -> OUT)\nOUT = [\n    {"handle": e["handle"], "layer": e["layer"], "x": e["x"], "y": e["y"]}\n    for e in IN_ENTITIES\n]`);
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md border ${
-                    scriptLang === 'python'
-                      ? 'bg-blue-600 border-blue-600 text-white'
-                      : 'border-slate-300 dark:border-slate-700'
+                  className={`tab-pill !px-3.5 !py-1.5 !text-xs ${
+                    scriptLang === 'python' ? 'active' : ''
                   }`}
                 >
                   Python (pyautocad / ezdxf)
@@ -461,10 +459,8 @@ OUT = [
                     setScriptLang('autolisp');
                     setScriptCode(`(defun c:kjl_custom ( / ss)\n  (princ (strcat "\\nCalque actif: " "{{layer}}"))\n  (command "_.REGENALL")\n  (princ)\n)`);
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md border ${
-                    scriptLang === 'autolisp'
-                      ? 'bg-blue-600 border-blue-600 text-white'
-                      : 'border-slate-300 dark:border-slate-700'
+                  className={`tab-pill !px-3.5 !py-1.5 !text-xs ${
+                    scriptLang === 'autolisp' ? 'active' : ''
                   }`}
                 >
                   AutoLISP (.lsp)
@@ -476,7 +472,7 @@ OUT = [
                 spellCheck={false}
                 value={scriptCode}
                 onChange={(e) => setScriptCode(e.target.value)}
-                className="w-full p-4 font-mono text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-950 text-emerald-300 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                className="w-full p-4 font-mono text-xs rounded-2xl border border-[color:var(--panel-border)] bg-slate-950 text-emerald-300 focus:outline-none focus:ring-2 focus:ring-violet-500/50 shadow-inner"
               />
             </div>
           )}
@@ -485,10 +481,10 @@ OUT = [
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                  <h2 className="text-lg font-bold text-[color:var(--text-primary)]">
                     Atelier Export Excel & Coordonnées XYZ
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[color:var(--text-muted)]">
                     Exportez immédiatement les coordonnées X, Y, Z au format .xlsx ou ajoutez une brique Export Excel au graphe.
                   </p>
                 </div>
@@ -496,7 +492,7 @@ OUT = [
                   <button
                     type="button"
                     onClick={() => downloadRowsAsSpreadsheet(coordRows, excelName, 'xlsx')}
-                    className="px-3 py-2 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="btn btn-ghost !px-3 !py-2 !text-xs"
                   >
                     Télécharger .xlsx test
                   </button>
@@ -510,7 +506,7 @@ OUT = [
                         includeHeaders: true,
                       })
                     }
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md bg-blue-600 text-white hover:bg-blue-500"
+                    className="btn btn-primary !px-4 !py-2 !text-xs"
                   >
                     <ArrowUpRight className="w-3.5 h-3.5" />
                     Ajouter brique Export Excel
@@ -518,14 +514,14 @@ OUT = [
                 </div>
               </div>
 
-              <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151B24] space-y-3">
+              <div className="panel !rounded-2xl p-4 space-y-3">
                 <div className="max-w-xs">
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Nom du fichier</label>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">Nom du fichier</label>
                   <input
                     type="text"
                     value={excelName}
                     onChange={(e) => setExcelName(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14]"
+                    className="w-full field w-full px-3 py-2 text-xs"
                   />
                 </div>
                 <div className="overflow-x-auto">
@@ -537,7 +533,7 @@ OUT = [
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody className="divide-y divide-[color:var(--panel-border)]">
                       {coordRows.slice(0, 8).map((r) => (
                         <tr key={r.Index}>
                           {Object.values(r).map((v, i) => (

@@ -102,18 +102,18 @@ export const GlobalNlpAssistant: React.FC<GlobalNlpAssistantProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 bg-slate-950/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 bg-slate-950/70 backdrop-blur-md anim-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#11161F] shadow-2xl overflow-hidden">
+      <div className="w-full max-w-2xl panel !rounded-3xl !bg-[color:var(--panel-bg-solid)] shadow-2xl overflow-hidden anim-pop">
         {/* Top Command Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[color:var(--panel-border)]">
+          <div className="flex items-center gap-2 text-xs font-bold text-[color:var(--text-primary)]">
             <Command className="w-4 h-4 text-blue-500" />
             <span>Commande Transversale KJL NLP Studio</span>
-            <span className="text-[11px] font-normal text-slate-500">
+            <span className="text-[11px] font-normal text-[color:var(--text-muted)]">
               · Contexte : {context.activeTab} ({context.activeDrawingName || 'DWG'})
             </span>
           </div>
@@ -124,14 +124,14 @@ export const GlobalNlpAssistant: React.FC<GlobalNlpAssistantProps> = ({
                 onClose();
                 onOpenNlpStudio();
               }}
-              className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline font-medium"
+              className="text-[11px] font-bold text-violet-600 dark:text-violet-300 hover:underline"
             >
               Ouvrir NLP Studio
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white"
+              className="icon-btn !w-7 !h-7"
             >
               <X className="w-4 h-4" />
             </button>
@@ -139,7 +139,7 @@ export const GlobalNlpAssistant: React.FC<GlobalNlpAssistantProps> = ({
         </div>
 
         {/* Input Form */}
-        <form onSubmit={handleInterpret} className="p-4 space-y-3 border-b border-slate-200 dark:border-slate-800">
+        <form onSubmit={handleInterpret} className="p-5 space-y-3 border-b border-[color:var(--panel-border)]">
           <div className="flex gap-2">
             <input
               ref={inputRef}
@@ -147,12 +147,12 @@ export const GlobalNlpAssistant: React.FC<GlobalNlpAssistantProps> = ({
               value={utterance}
               onChange={(e) => setUtterance(e.target.value)}
               placeholder="Décrivez une action AutoCAD, Python, C#, Excel ou QA/QC…"
-              className="flex-1 px-3 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+              className="field flex-1 px-3.5 py-2.5 text-xs"
             />
             <button
               type="submit"
               disabled={loading || !utterance.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold disabled:opacity-45 shrink-0"
+              className="btn btn-primary !px-5 !py-2.5 !text-xs shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5" />
               {loading ? 'Analyse…' : 'Interpréter'}
@@ -166,13 +166,13 @@ export const GlobalNlpAssistant: React.FC<GlobalNlpAssistantProps> = ({
                   key={idx}
                   type="button"
                   onClick={() => setUtterance(cmd)}
-                  className="px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 truncate max-w-[220px]"
+                  className="chip max-w-[220px] truncate hover:!border-violet-500/50"
                 >
                   {cmd}
                 </button>
               ))}
             </div>
-            <label className="inline-flex items-center gap-1.5 cursor-pointer text-slate-600 dark:text-slate-300">
+            <label className="inline-flex items-center gap-1.5 cursor-pointer text-[color:var(--text-secondary)] font-medium">
               <input
                 type="checkbox"
                 checked={insertSafetyPause}
@@ -185,16 +185,16 @@ export const GlobalNlpAssistant: React.FC<GlobalNlpAssistantProps> = ({
         </form>
 
         {/* Preview & Confirmation Body */}
-        <div className="p-4 space-y-3 max-h-[60vh] overflow-y-auto cad-scroll">
+        <div className="p-5 space-y-3.5 max-h-[60vh] overflow-y-auto cad-scroll">
           {errorMsg && (
-            <div className="flex items-center gap-2 p-3 rounded border border-red-500/40 bg-red-500/10 text-xs text-red-600 dark:text-red-400">
+            <div className="flex items-center gap-2 p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-xs text-red-600 dark:text-red-400">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {!proposal && !errorMsg && (
-            <div className="text-xs text-slate-500 py-4 text-center">
+            <div className="text-xs text-[color:var(--text-muted)] py-6 text-center">
               Saisissez une instruction ci-dessus pour prévisualiser l’intention, les entités extraites et les briques générées avant validation.
             </div>
           )}
@@ -203,9 +203,9 @@ export const GlobalNlpAssistant: React.FC<GlobalNlpAssistantProps> = ({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
-                  <span className="text-slate-500">Intention :</span>{' '}
-                  <strong className="text-slate-900 dark:text-white">{proposal.intentName}</strong>{' '}
-                  <span className="text-slate-400">· {MODULE_LABELS[proposal.targetModule]}</span>
+                  <span className="text-[color:var(--text-muted)]">Intention :</span>{' '}
+                  <strong className="text-[color:var(--text-primary)]">{proposal.intentName}</strong>{' '}
+                  <span className="text-[color:var(--text-muted)]">· {MODULE_LABELS[proposal.targetModule]}</span>
                 </div>
                 <div className="tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
                   Confiance {Math.round(proposal.confidence * 100)}% · Modèle {proposal.modelVersion}
@@ -217,7 +217,7 @@ export const GlobalNlpAssistant: React.FC<GlobalNlpAssistantProps> = ({
                   {Object.entries(proposal.extractedEntities).map(([k, v]) => (
                     <span
                       key={k}
-                      className="px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] font-mono text-[11px]"
+                      className="chip !font-mono"
                     >
                       {k}={String(v)}
                     </span>
@@ -228,11 +228,11 @@ export const GlobalNlpAssistant: React.FC<GlobalNlpAssistantProps> = ({
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
                 {proposal.steps.map((s, i) => (
                   <React.Fragment key={i}>
-                    <span className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] font-medium">
+                    <span className="chip !font-semibold">
                       {i + 1}. {s.label}
                     </span>
                     {i < proposal.steps.length - 1 && (
-                      <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[color:var(--text-muted)]" />
                     )}
                   </React.Fragment>
                 ))}
@@ -244,7 +244,7 @@ export const GlobalNlpAssistant: React.FC<GlobalNlpAssistantProps> = ({
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-[color:var(--panel-border)]">
                 <div className="flex items-center gap-2 text-[11px]">
                   {feedbackAck ? (
                     <span className="text-emerald-600 dark:text-emerald-400 font-medium">
@@ -255,7 +255,7 @@ export const GlobalNlpAssistant: React.FC<GlobalNlpAssistantProps> = ({
                       <button
                         type="button"
                         onClick={() => handleFeedback('positive')}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        className="btn btn-ghost !px-2.5 !py-1 !text-[11px]"
                       >
                         <ThumbsUp className="w-3 h-3" />
                         Exact
@@ -263,7 +263,7 @@ export const GlobalNlpAssistant: React.FC<GlobalNlpAssistantProps> = ({
                       <button
                         type="button"
                         onClick={() => handleFeedback('negative')}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        className="btn btn-ghost !px-2.5 !py-1 !text-[11px]"
                       >
                         <ThumbsDown className="w-3 h-3" />
                         Corriger
@@ -280,7 +280,7 @@ export const GlobalNlpAssistant: React.FC<GlobalNlpAssistantProps> = ({
                       onApplyProposal(proposal, 'append');
                       onClose();
                     }}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45"
+                    className="btn btn-ghost !px-3.5 !py-1.5 !text-xs disabled:opacity-45"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Chaîner au graphe
@@ -292,7 +292,7 @@ export const GlobalNlpAssistant: React.FC<GlobalNlpAssistantProps> = ({
                       onApplyProposal(proposal, 'replace');
                       onClose();
                     }}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold disabled:opacity-45"
+                    className="btn btn-success !px-4 !py-1.5 !text-xs disabled:opacity-45"
                   >
                     <Check className="w-3.5 h-3.5" />
                     Confirmer & Appliquer

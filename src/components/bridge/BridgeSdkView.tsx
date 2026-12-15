@@ -88,15 +88,15 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
   const activeSourceFile = PLUGIN_SOURCE_FILES[selectedFileIndex] ?? PLUGIN_SOURCE_FILES[0];
 
   return (
-    <div className="flex-1 overflow-y-auto cad-scroll bg-slate-50 dark:bg-[#0D1117] p-6">
+    <div className="flex-1 overflow-y-auto cad-scroll bg-[color:var(--bg-app)] p-6">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-lg font-bold text-[color:var(--text-primary)]">
               Bridge AutoCAD & Civil 3D (2015 .NET 4.5 → 2027 .NET 10)
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[color:var(--text-muted)]">
               Liaison multi-cible, audit de compatibilité R20.0–R26.0, console terminal de fautes et sources durcies du plugin .NET.
             </p>
           </div>
@@ -105,7 +105,7 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
               type="button"
               disabled={probing}
               onClick={() => onProbeBridge(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50"
+              className="btn btn-ghost !px-3.5 !py-2 !text-xs disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${probing ? 'animate-spin' : ''}`} />
               Scanner ports 5055–5062
@@ -114,7 +114,7 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
               type="button"
               disabled={probing}
               onClick={() => onProbeBridge(false)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-50"
+              className="btn btn-primary !px-4 !py-2 !text-xs disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${probing ? 'animate-spin' : ''}`} />
               {probing ? 'Test…' : 'Tester le Bridge'}
@@ -124,13 +124,13 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
 
         {/* Connection Config + Probe State */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151B24] space-y-3">
-            <h3 className="text-xs font-semibold text-slate-900 dark:text-white">
+          <div className="panel !rounded-2xl p-4 space-y-3">
+            <h3 className="text-xs font-bold text-[color:var(--text-primary)]">
               Paramètres de connexion locale
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">
                   URL Bridge (défaut 5055)
                 </label>
                 <input
@@ -139,11 +139,11 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
                   onChange={(e) =>
                     onUpdateConfig({ ...bridgeConfig, hostUrl: e.target.value })
                   }
-                  className="w-full px-2.5 py-1.5 text-xs font-mono rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14]"
+                  className="field w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">
                   Cible AutoCAD / Civil 3D
                 </label>
                 <select
@@ -154,7 +154,7 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
                       targetAutoCadVersion: e.target.value as AutoCadTargetRange,
                     })
                   }
-                  className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14]"
+                  className="field w-full px-3 py-2 text-xs"
                 >
                   <option value="2015">2015 (R20.0 · .NET 4.5 + Queue)</option>
                   <option value="2016-2020">2016–2020 (R20.1–R23.1 · .NET 4.5)</option>
@@ -165,7 +165,7 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
               </div>
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">
                 Jeton Bearer (optionnel)
               </label>
               <input
@@ -175,18 +175,18 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
                   onUpdateConfig({ ...bridgeConfig, authToken: e.target.value })
                 }
                 placeholder="••••••••"
-                className="w-full px-2.5 py-1.5 text-xs font-mono rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14]"
+                className="field w-full px-3 py-2 text-xs font-mono"
               />
             </div>
           </div>
 
-          <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151B24] space-y-3">
-            <h3 className="text-xs font-semibold text-slate-900 dark:text-white">
+          <div className="panel !rounded-2xl p-4 space-y-3">
+            <h3 className="text-xs font-bold text-[color:var(--text-primary)]">
               Diagnostic de liaison active
             </h3>
 
             {!probeResult ? (
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-[color:var(--text-muted)] leading-relaxed">
                 Lancez <strong>Tester le Bridge</strong> ou <strong>Scanner ports 5055–5062</strong> pour détecter AutoCAD / Civil 3D (2015–2027). Les fautes et stack traces remontent directement dans la console ci-dessous.
               </p>
             ) : probeResult.connected ? (
@@ -197,10 +197,10 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
                     Connecté sur {probeResult.hostUrl} ({probeResult.latencyMs} ms)
                   </span>
                 </div>
-                <div className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                <div className="font-mono text-[11px] text-[color:var(--text-secondary)]">
                   Produit : {probeResult.isCivil3D ? 'Civil 3D' : 'AutoCAD'} {probeResult.acadVersion || ''} · Runtime : {probeResult.targetFramework || 'détecté'}
                 </div>
-                <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                <div className="font-mono text-[11px] text-[color:var(--text-muted)] truncate">
                   DWG actif : {probeResult.activeDocument || 'Non spécifié'}
                 </div>
               </div>
@@ -210,7 +210,7 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
                   <WifiOff className="w-4 h-4" />
                   <span>Bridge local non détecté ({probeResult.latencyMs ?? 0} ms)</span>
                 </div>
-                <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="text-[color:var(--text-muted)] leading-relaxed">
                   {probeResult.error}
                 </p>
               </div>
@@ -219,15 +219,11 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
         </div>
 
         {/* Sub-navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+        <div className="flex items-center gap-2 border-b border-[color:var(--panel-border)] pb-2">
           <button
             type="button"
             onClick={() => setSubTab('terminal')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-              subTab === 'terminal'
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-            }`}
+            className={`inline-flex items-center gap-1.5 tab-pill !px-3.5 !py-1.5 !text-xs ${subTab === 'terminal' ? 'active' : ''}`}
           >
             <Terminal className="w-3.5 h-3.5" />
             Console Terminal & Débogueur ({terminalLogs.length})
@@ -235,11 +231,7 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
           <button
             type="button"
             onClick={() => setSubTab('audit')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-              subTab === 'audit'
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-            }`}
+            className={`inline-flex items-center gap-1.5 tab-pill !px-3.5 !py-1.5 !text-xs ${subTab === 'audit' ? 'active' : ''}`}
           >
             <ShieldAlert className="w-3.5 h-3.5" />
             Audit & Matrice 2015–2027 ({BRIDGE_AUDIT_FINDINGS.length})
@@ -247,11 +239,7 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
           <button
             type="button"
             onClick={() => setSubTab('source')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-              subTab === 'source'
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-            }`}
+            className={`inline-flex items-center gap-1.5 tab-pill !px-3.5 !py-1.5 !text-xs ${subTab === 'source' ? 'active' : ''}`}
           >
             <FileCode2 className="w-3.5 h-3.5" />
             Sources Plugin .NET ({PLUGIN_SOURCE_FILES.length} fichiers)
@@ -260,8 +248,8 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
 
         {/* TAB 1: TERMINAL / FAULT DEBUGGER */}
         {subTab === 'terminal' && (
-          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-950 text-slate-100 overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-[#0D1117]">
+          <div className="panel !rounded-2xl !border-slate-800 bg-slate-950 text-slate-100 overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800/80 bg-[#0a0e16]">
               <span className="text-xs font-mono text-slate-300">
                 kjl-bridge-console — stderr / stdout / Acad.ErrorStatus
               </span>
@@ -269,7 +257,7 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
                 <button
                   type="button"
                   onClick={fetchTerminalLogs}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] rounded border border-slate-700 hover:bg-slate-800 text-slate-200"
+                  className="btn !px-2.5 !py-1 !text-[11px] !bg-slate-800/80 !border-slate-700 !text-slate-200 hover:!bg-slate-700"
                 >
                   <RefreshCw className={`w-3 h-3 ${loadingLogs ? 'animate-spin' : ''}`} />
                   Actualiser
@@ -277,7 +265,7 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
                 <button
                   type="button"
                   onClick={handleClearTerminal}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] rounded border border-slate-700 hover:bg-slate-800 text-slate-300"
+                  className="btn !px-2.5 !py-1 !text-[11px] !bg-slate-800/80 !border-slate-700 !text-slate-300 hover:!bg-slate-700"
                 >
                   <Trash2 className="w-3 h-3" />
                   Vider
@@ -294,7 +282,7 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
                 terminalLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="p-2.5 rounded border border-slate-800/90 bg-slate-900/70 space-y-1"
+                    className="p-3 rounded-xl border border-slate-800/80 bg-slate-900/60 space-y-1.5 transition-colors hover:border-slate-700"
                   >
                     <div className="flex flex-wrap items-center gap-2 text-[11px]">
                       <span className="text-slate-500 tabular-nums">[{log.timestamp}]</span>
@@ -332,17 +320,17 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
         {subTab === 'audit' && (
           <div className="space-y-6">
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <h3 className="text-sm font-bold text-[color:var(--text-primary)]">
                 Points critiques audités et corrigés (2015 → 2027)
               </h3>
               <div className="grid grid-cols-1 gap-3">
                 {BRIDGE_AUDIT_FINDINGS.map((finding) => (
                   <div
                     key={finding.id}
-                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151B24] space-y-2"
+                    className="panel !rounded-2xl p-4 space-y-2"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
+                      <div className="flex items-center gap-2 text-xs font-bold text-[color:var(--text-primary)]">
                         <AlertTriangle
                           className={`w-4 h-4 shrink-0 ${
                             finding.severity === 'critical'
@@ -358,9 +346,9 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
                         {finding.scope}
                       </span>
                     </div>
-                    <div className="text-xs text-slate-600 dark:text-slate-400 space-y-1">
+                    <div className="text-xs text-[color:var(--text-secondary)] space-y-1">
                       <p>
-                        <strong className="text-slate-800 dark:text-slate-200">Cause :</strong>{' '}
+                        <strong className="text-[color:var(--text-primary)]">Cause :</strong>{' '}
                         {finding.rootCause}
                       </p>
                       <p>
@@ -373,13 +361,13 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
               </div>
             </div>
 
-            <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151B24] space-y-3">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <div className="panel !rounded-2xl p-4 space-y-3">
+              <h3 className="text-sm font-bold text-[color:var(--text-primary)]">
                 Matrice de compilation et exécution AutoCAD / Civil 3D (2015–2027)
               </h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left tabular-nums">
-                  <thead className="text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                  <thead className="text-[color:var(--text-muted)] border-b border-[color:var(--panel-border)]">
                     <tr>
                       <th className="py-2 pr-4 font-semibold">Versions</th>
                       <th className="py-2 pr-4 font-semibold">Release</th>
@@ -389,7 +377,7 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
                       <th className="py-2 font-semibold">Bundle</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-[color:var(--panel-border)]">
                     {AUTOCAD_VERSION_MATRIX.map((row) => (
                       <tr key={row.years}>
                         <td className="py-2 pr-4 font-semibold whitespace-nowrap">{row.years}</td>
@@ -418,10 +406,10 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
                   key={file.fileName}
                   type="button"
                   onClick={() => setSelectedFileIndex(idx)}
-                  className={`w-full text-left p-3 rounded-lg border transition-colors ${
+                  className={`w-full text-left p-3.5 rounded-2xl border transition-all lift ${
                     selectedFileIndex === idx
-                      ? 'border-blue-500 bg-blue-500/10'
-                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151B24] hover:border-slate-400 dark:hover:border-slate-600'
+                      ? 'border-violet-500 bg-violet-500/10'
+                      : 'panel !rounded-2xl hover:border-violet-500/50 transition-colors'
                   }`}
                 >
                   <div className="text-xs font-mono font-semibold text-slate-900 dark:text-white">
@@ -434,8 +422,8 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
               ))}
             </div>
 
-            <div className="lg:col-span-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151B24] overflow-hidden flex flex-col">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-200 dark:border-slate-800">
+            <div className="lg:col-span-8 panel !rounded-2xl overflow-hidden flex flex-col">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[color:var(--panel-border)]">
                 <div className="min-w-0">
                   <div className="text-xs font-mono font-semibold text-slate-900 dark:text-white truncate">
                     {activeSourceFile.path}
@@ -448,7 +436,7 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCopy(activeSourceFile.fileName, activeSourceFile.content)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="btn btn-ghost !px-2.5 !py-1 !text-[11px]"
                   >
                     <Copy className="w-3 h-3" />
                     {copiedFile === activeSourceFile.fileName ? 'Copié' : 'Copier'}
@@ -458,7 +446,7 @@ export const BridgeSdkView: React.FC<BridgeSdkViewProps> = ({
                     onClick={() =>
                       handleDownloadFile(activeSourceFile.fileName, activeSourceFile.content)
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded bg-blue-600 text-white hover:bg-blue-500"
+                    className="btn btn-primary !px-2.5 !py-1 !text-[11px]"
                   >
                     <Download className="w-3 h-3" />
                     Télécharger

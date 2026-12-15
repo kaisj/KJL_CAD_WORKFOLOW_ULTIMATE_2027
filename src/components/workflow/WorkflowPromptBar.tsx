@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
   BookmarkPlus,
@@ -158,44 +159,48 @@ export const WorkflowPromptBar: React.FC<WorkflowPromptBarProps> = ({
   };
 
   return (
-    <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#10151E] px-4 py-3">
+    <motion.div
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: 'auto' }}
+      exit={{ opacity: 0, height: 0 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className="relative z-10 overflow-hidden border-b border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl"
+    >
+      <div className="px-4 py-3.5">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-              Assistant NLP intégré au graphe (connecté à KJL NLP Studio · briques éditables manuellement)
+            <div className="flex items-center gap-2 text-xs font-bold text-[color:var(--text-primary)]">
+              <span className="grid place-items-center w-5 h-5 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 text-white">
+                <Sparkles className="w-3 h-3" />
+              </span>
+              Assistant NLP intégré au graphe
+              <span className="font-normal text-[color:var(--text-muted)]">
+                · connecté à KJL NLP Studio · briques éditables manuellement
+              </span>
             </div>
             <div className="flex items-center gap-3 text-xs">
-              <label className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 text-[color:var(--text-secondary)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={insertSafetyPause}
                   onChange={(e) => setInsertSafetyPause(e.target.checked)}
-                  className="rounded border-slate-300 dark:border-slate-600"
                 />
                 <span>Pause avant actions critiques</span>
               </label>
 
-              <div className="flex items-center p-0.5 rounded bg-slate-200/70 dark:bg-slate-800">
+              <div className="flex items-center p-0.5 rounded-lg border border-[color:var(--panel-border)] bg-[color:var(--field-bg)]">
                 <button
                   type="button"
                   onClick={() => setApplyMode('append')}
-                  className={`px-2 py-0.5 rounded text-[11px] font-medium ${
-                    applyMode === 'append'
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white'
-                      : 'text-slate-500 dark:text-slate-400'
-                  }`}
+                  className={`tab-pill !px-2.5 !py-1 !text-[11px] ${applyMode === 'append' ? 'active' : ''}`}
                 >
                   Chaîner au graphe
                 </button>
                 <button
                   type="button"
                   onClick={() => setApplyMode('replace')}
-                  className={`px-2 py-0.5 rounded text-[11px] font-medium ${
-                    applyMode === 'replace'
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white'
-                      : 'text-slate-500 dark:text-slate-400'
-                  }`}
+                  className={`tab-pill !px-2.5 !py-1 !text-[11px] ${applyMode === 'replace' ? 'active' : ''}`}
                 >
                   Remplacer tout
                 </button>
@@ -204,38 +209,43 @@ export const WorkflowPromptBar: React.FC<WorkflowPromptBarProps> = ({
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2">
-            <input
-              type="text"
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  void handleLocalParse();
-                }
-              }}
-              placeholder="Ex. Sélection AutoCAD, filtrer blocs PT, exécuter script Python puis exporter coordonnées XYZ…"
-              className="flex-1 px-3 py-2 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B0F14] text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-            />
+            <div className="relative flex-1 group">
+              <Sparkles className="w-3.5 h-3.5 text-violet-500 absolute left-3 top-1/2 -translate-y-1/2 opacity-60 group-focus-within:opacity-100 transition-opacity" />
+              <input
+                type="text"
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    void handleLocalParse();
+                  }
+                }}
+                placeholder="Ex. Sélection AutoCAD, filtrer blocs PT, exécuter script Python puis exporter coordonnées XYZ…"
+                className="field w-full pl-9 pr-3 py-2.5 text-xs"
+              />
+            </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 disabled={loading || !prompt.trim()}
                 onClick={() => void handleLocalParse()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-45 whitespace-nowrap"
+                className="btn btn-ghost !px-3 !py-2 !text-xs"
               >
                 <Cpu className="w-3.5 h-3.5" />
                 <span>NLP Core local</span>
               </button>
-              <button
+              <motion.button
                 type="button"
                 disabled={loading || !prompt.trim()}
                 onClick={handleGenerateGemini}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-md bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-45 whitespace-nowrap"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.96 }}
+                className="btn btn-primary !px-4 !py-2 !text-xs"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
                 <span>{loading ? 'Analyse…' : 'Générer (Gemini)'}</span>
-              </button>
+              </motion.button>
             </div>
           </div>
 
@@ -245,15 +255,21 @@ export const WorkflowPromptBar: React.FC<WorkflowPromptBarProps> = ({
                 key={i}
                 type="button"
                 onClick={() => setPrompt(ex)}
-                className="text-[11px] px-2 py-0.5 rounded border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:border-slate-300 dark:hover:border-slate-700 truncate max-w-xs"
+                className="chip max-w-xs truncate hover:!border-violet-500/50 hover:!text-violet-600 dark:hover:!text-violet-300"
               >
                 {ex}
               </button>
             ))}
           </div>
 
+          <AnimatePresence>
           {errorMsg && (
-            <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-md border border-amber-500/40 bg-amber-500/10 text-xs text-amber-800 dark:text-amber-300">
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs text-amber-800 dark:text-amber-300"
+            >
               <div className="flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>{errorMsg}</span>
@@ -261,35 +277,43 @@ export const WorkflowPromptBar: React.FC<WorkflowPromptBarProps> = ({
               <button
                 type="button"
                 onClick={() => void handleLocalParse()}
-                className="px-2.5 py-1 rounded bg-amber-600 text-white text-[11px] font-medium hover:bg-amber-500 shrink-0"
+                className="btn !px-2.5 !py-1 !text-[11px] bg-amber-500 hover:bg-amber-400 text-amber-950 font-semibold shrink-0"
               >
                 Basculer sur NLP Core local
               </button>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
 
+          <AnimatePresence>
           {preview && (
-            <div className="p-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] space-y-2">
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="p-3.5 rounded-xl border border-violet-500/30 bg-gradient-to-br from-violet-500/[0.07] to-transparent dark:from-violet-500/[0.12] space-y-2.5"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs">
-                  <span className="font-semibold text-slate-900 dark:text-white">
+                  <span className="font-bold text-[color:var(--text-primary)]">
                     Aperçu ({preview.steps.length} briques) :
                   </span>{' '}
-                  <span className="text-slate-600 dark:text-slate-300">{preview.summary}</span>
+                  <span className="text-[color:var(--text-secondary)]">{preview.summary}</span>
                   {preview.proposal && (
-                    <span className="ml-2 text-[11px] text-slate-400 tabular-nums">
-                      · Confiance {Math.round(preview.proposal.confidence * 100)}%
+                    <span className="ml-2 chip !border-emerald-500/40 !text-emerald-600 dark:!text-emerald-400 tabular-nums">
+                      Confiance {Math.round(preview.proposal.confidence * 100)}%
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   {!feedbackAck ? (
                     <>
                       <button
                         type="button"
                         onClick={() => void handleRecordFeedback('positive')}
                         title="Marquer comme exact (NLPFeedback)"
-                        className="p-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-emerald-600"
+                        className="icon-btn hover:!text-emerald-500 hover:!border-emerald-500/50"
                       >
                         <ThumbsUp className="w-3.5 h-3.5" />
                       </button>
@@ -297,46 +321,53 @@ export const WorkflowPromptBar: React.FC<WorkflowPromptBarProps> = ({
                         type="button"
                         onClick={() => void handleRecordFeedback('negative')}
                         title="Signaler une correction (NLPFeedback)"
-                        className="p-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-amber-600"
+                        className="icon-btn hover:!text-amber-500 hover:!border-amber-500/50"
                       >
                         <ThumbsDown className="w-3.5 h-3.5" />
                       </button>
                     </>
                   ) : (
-                    <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
-                      Feedback enregistré
+                    <span className="chip !border-emerald-500/40 !text-emerald-600 dark:!text-emerald-400">
+                      <Check className="w-3 h-3" /> Feedback enregistré
                     </span>
                   )}
                   <button
                     type="button"
                     onClick={handleRememberRule}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="btn btn-ghost !px-2.5 !py-1 !text-[11px]"
                   >
                     <BookmarkPlus className="w-3.5 h-3.5" />
                     Mémoriser règle
                   </button>
-                  <button
+                  <motion.button
                     type="button"
+                    whileHover={{ scale: 1.04 }}
+                    whileTap={{ scale: 0.95 }}
                     onClick={() => {
                       onApplyParsedResult(preview, applyMode);
                       setPreview(null);
                     }}
-                    className="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded bg-emerald-600 hover:bg-emerald-500 text-white"
+                    className="btn btn-success !px-3 !py-1 !text-xs"
                   >
                     <Check className="w-3.5 h-3.5" />
                     Appliquer au graphe
-                  </button>
+                  </motion.button>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
                 {preview.steps.map((step, idx) => (
                   <React.Fragment key={idx}>
-                    <span className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-slate-800 dark:text-slate-200 font-medium">
+                    <motion.span
+                      initial={{ opacity: 0, scale: 0.85 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: idx * 0.05 }}
+                      className="px-2.5 py-1 rounded-lg border border-[color:var(--panel-border)] bg-[color:var(--field-bg)] text-[color:var(--text-primary)] font-semibold"
+                    >
                       {idx + 1}. {step.label}
-                    </span>
+                    </motion.span>
                     {idx < preview.steps.length - 1 && (
-                      <span className="text-slate-400" aria-hidden="true">→</span>
+                      <span className="text-[color:var(--text-muted)]" aria-hidden="true">→</span>
                     )}
                   </React.Fragment>
                 ))}
@@ -347,20 +378,22 @@ export const WorkflowPromptBar: React.FC<WorkflowPromptBarProps> = ({
                   {preview.warnings.join(' · ')}
                 </div>
               )}
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </div>
 
         <button
           type="button"
           onClick={onClose}
           title="Fermer l'assistant NLP"
-          className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded"
+          className="icon-btn shrink-0"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
-    </div>
+      </div>
+    </motion.div>
   );
 };
 

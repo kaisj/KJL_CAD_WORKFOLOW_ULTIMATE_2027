@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   Code2,
@@ -73,15 +74,22 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
 
   if (!node) {
     return (
-      <aside className="w-80 xl:w-96 shrink-0 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] p-5 flex flex-col justify-center text-center">
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+      <aside className="w-80 xl:w-96 shrink-0 border-l border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl p-6 flex flex-col items-center justify-center text-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="space-y-3 max-w-xs"
+        >
+          <div className="mx-auto w-14 h-14 rounded-2xl border border-dashed border-[color:var(--panel-border-strong)] grid place-items-center text-[color:var(--text-muted)]">
+            <Code2 className="w-6 h-6" />
+          </div>
+          <h3 className="text-sm font-bold text-[color:var(--text-primary)]">
             Inspecteur de brique
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          <p className="text-xs text-[color:var(--text-muted)] leading-relaxed">
             Sélectionnez un nœud sur le canevas pour éditer ses paramètres, écrire du code AutoLISP / Python / C#, importer des alias .pgp ou inspecter ses données de sortie.
           </p>
-        </div>
+        </motion.div>
       </aside>
     );
   }
@@ -134,11 +142,11 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
   };
 
   return (
-    <aside className="w-80 xl:w-96 shrink-0 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] flex flex-col min-h-0">
+    <aside className="w-80 xl:w-96 shrink-0 border-l border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl flex flex-col min-h-0">
       {/* Node Identity Header */}
-      <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 space-y-2.5">
+      <div className="p-4 border-b border-[color:var(--panel-border)] space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <span className={`text-[11px] font-semibold ${catMeta.badgeTextClass}`}>
+          <span className={`chip !font-bold ${catMeta.badgeTextClass} !border-current/30`}>
             {catMeta.shortLabel} · {desc.studioTag}
           </span>
           <div className="flex items-center gap-1">
@@ -146,7 +154,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
               type="button"
               onClick={() => onDuplicateNode(node.id)}
               title="Dupliquer"
-              className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded"
+              className="icon-btn !w-7 !h-7"
             >
               <Copy className="w-3.5 h-3.5" />
             </button>
@@ -154,7 +162,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
               type="button"
               onClick={() => onDeleteNode(node.id)}
               title="Supprimer"
-              className="p-1 text-slate-400 hover:text-red-500 rounded"
+              className="icon-btn danger !w-7 !h-7"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -167,41 +175,29 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
           onChange={(e) =>
             onUpdateNode(node.id, (curr) => ({ ...curr, label: e.target.value }))
           }
-          className="w-full px-2.5 py-1.5 text-xs font-semibold rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+          className="field w-full px-3 py-2 text-xs font-bold"
         />
 
         {/* Segmented Inspector Tabs */}
-        <div className="grid grid-cols-3 gap-1 p-0.5 rounded-md bg-slate-100 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-800">
+        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl border border-[color:var(--panel-border)] bg-[color:var(--field-bg)]">
           <button
             type="button"
             onClick={() => setActiveTab('params')}
-            className={`py-1 text-[11px] font-medium rounded transition-colors ${
-              activeTab === 'params'
-                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
+            className={`tab-pill !justify-center !py-1.5 !text-[11px] ${activeTab === 'params' ? 'active' : ''}`}
           >
             Paramètres
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('contract')}
-            className={`py-1 text-[11px] font-medium rounded transition-colors ${
-              activeTab === 'contract'
-                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
+            className={`tab-pill !justify-center !py-1.5 !text-[11px] ${activeTab === 'contract' ? 'active' : ''}`}
           >
             Contrat flux
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('output')}
-            className={`py-1 text-[11px] font-medium rounded transition-colors ${
-              activeTab === 'output'
-                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
+            className={`tab-pill !justify-center !py-1.5 !text-[11px] ${activeTab === 'output' ? 'active' : ''}`}
           >
             Sortie ({nodeState?.processedCount ?? 0})
           </button>
@@ -209,7 +205,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
       </div>
 
       {/* Tab Body */}
-      <div className="flex-1 overflow-y-auto cad-scroll p-3.5 space-y-4 text-xs">
+      <div className="flex-1 overflow-y-auto cad-scroll p-4 space-y-4 text-xs">
         {activeTab === 'params' && (
           <>
             {/* Node-Type-Specific Parameter Controls */}
@@ -227,7 +223,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                   options={AUTOCAD_ENTITY_SELECT_OPTIONS}
                   onChange={(v) => updateConfig({ entityType: v })}
                 />
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                <div className="text-[11px] text-[color:var(--text-muted)] font-mono">
                   Natif : {getAutoCadEntityMeta(cfg.entityType).acdbClass} · DXF :{' '}
                   {getAutoCadEntityMeta(cfg.entityType).dxfNames.join(', ')}
                 </div>
@@ -609,7 +605,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
             {node.type === 'action_cad_command' && (
               <div className="space-y-3">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">
                     Recette (Preset)
                   </label>
                   <select
@@ -626,7 +622,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                         });
                       }
                     }}
-                    className="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-slate-900 dark:text-slate-100"
+                    className="field w-full px-3 py-2 text-xs"
                   >
                     <option value="">-- Personnalisé --</option>
                     {CAD_COMMAND_PRESETS.map((p) => (
@@ -655,7 +651,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                           argsText: cfg.argsText ? `${cfg.argsText}\n${tok}` : tok,
                         })
                       }
-                      className="px-2 py-0.5 text-[10px] font-mono rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] hover:border-blue-500 text-slate-700 dark:text-slate-300"
+                      className="chip !font-mono hover:!border-violet-500/50 hover:!text-violet-600 dark:hover:!text-violet-300"
                     >
                       + {tok}
                     </button>
@@ -694,9 +690,9 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                 </div>
 
                 {/* PGP Alias Importer & Lookup */}
-                <div className="p-2.5 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D1117] space-y-2">
+                <div className="panel !rounded-xl p-3 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                    <span className="text-[11px] font-bold text-[color:var(--text-primary)]">
                       Alias .pgp ({pgpAliases.length})
                     </span>
                     <input
@@ -709,7 +705,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                     <button
                       type="button"
                       onClick={() => pgpInputRef.current?.click()}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium rounded border border-slate-300 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800"
+                      className="btn btn-ghost !px-2 !py-1 !text-[10px]"
                     >
                       <Upload className="w-3 h-3" />
                       Importer .pgp
@@ -720,7 +716,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                     value={pgpSearch}
                     onChange={(e) => setPgpSearch(e.target.value)}
                     placeholder="Chercher alias (CP, MI, PU, TR…)"
-                    className="w-full px-2 py-1 text-[11px] rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#151B24]"
+                    className="field w-full px-2.5 py-1.5 text-[11px]"
                   />
                   <div className="max-h-28 overflow-y-auto cad-scroll space-y-1">
                     {filteredPgp.map((entry) => (
@@ -728,9 +724,9 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                         key={`${entry.alias}-${entry.command}`}
                         type="button"
                         onClick={() => updateConfig({ command: entry.command })}
-                        className="w-full flex items-center justify-between px-2 py-1 rounded text-[11px] hover:bg-blue-500/10 text-left"
+                        className="w-full flex items-center justify-between px-2 py-1 rounded text-[11px] hover:bg-violet-500/10 text-left"
                       >
-                        <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
+                        <span className="font-mono font-semibold text-violet-600 dark:text-violet-300">
                           {entry.alias}
                         </span>
                         <span className="font-mono text-slate-600 dark:text-slate-300 truncate">
@@ -809,7 +805,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                         const curr = String(cfg[fieldKey] || '');
                         updateConfig({ [fieldKey]: `${curr}\n${tok}` });
                       }}
-                      className="px-2 py-0.5 text-[10px] font-mono rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] hover:border-blue-500 text-slate-700 dark:text-slate-300"
+                      className="chip !font-mono hover:!border-violet-500/50 hover:!text-violet-600 dark:hover:!text-violet-300"
                     >
                       + {tok}
                     </button>
@@ -818,11 +814,11 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1">
+                    <label className="text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] flex items-center gap-1">
                       <Code2 className="w-3.5 h-3.5" />
                       Éditeur de code manuel
                     </label>
-                    <span className="text-[10px] font-mono text-slate-400">
+                    <span className="text-[10px] font-mono text-[color:var(--text-muted)]">
                       {String(
                         node.type === 'script_python_node'
                           ? cfg.pythonCode ?? ''
@@ -852,14 +848,14 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                           : 'scriptText';
                       updateConfig({ [fieldKey]: e.target.value });
                     }}
-                    className="w-full p-2.5 text-[11px] leading-relaxed font-mono rounded-md border border-slate-300 dark:border-slate-700 bg-slate-950 text-emerald-300 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                    className="w-full p-3 text-[11px] leading-relaxed font-mono rounded-xl border border-[color:var(--panel-border)] bg-slate-950 text-emerald-300 focus:outline-none focus:ring-2 focus:ring-violet-500/50"
                   />
                 </div>
 
                 {/* Optional Inline AI Code Helper */}
-                <div className="p-2.5 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D1117] space-y-2">
-                  <div className="text-[11px] font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <FileCode2 className="w-3.5 h-3.5 text-blue-500" />
+                <div className="panel !rounded-xl p-3 space-y-2.5">
+                  <div className="text-[11px] font-semibold text-[color:var(--text-secondary)] flex items-center gap-1.5">
+                    <FileCode2 className="w-3.5 h-3.5 text-violet-500" />
                     Assistant code pour cette brique (optionnel)
                   </div>
                   <div className="flex gap-1.5">
@@ -868,7 +864,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                       value={aiScriptPrompt}
                       onChange={(e) => setAiScriptPrompt(e.target.value)}
                       placeholder="Ex. Calculer barycentre et trier par Y…"
-                      className="flex-1 px-2 py-1 text-[11px] rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#151B24]"
+                      className="field flex-1 px-2.5 py-1.5 text-[11px]"
                     />
                     <button
                       type="button"
@@ -882,7 +878,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                             : 'autolisp'
                         )
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-45 shrink-0"
+                      className="btn btn-primary !px-2.5 !py-1 !text-[11px] shrink-0"
                     >
                       <Sparkles className="w-3 h-3" />
                       {aiScriptLoading ? '…' : 'Écrire'}
@@ -917,7 +913,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                   options={AUTOCAD_ENTITY_SELECT_OPTIONS}
                   onChange={(v) => updateConfig({ entityType: v })}
                 />
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                <div className="text-[11px] text-[color:var(--text-muted)] font-mono">
                   Natif : {getAutoCadEntityMeta(cfg.entityType).acdbClass} · DXF :{' '}
                   {getAutoCadEntityMeta(cfg.entityType).dxfNames.join(', ')}
                 </div>
@@ -1066,7 +1062,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
             )}
 
             {/* Common Execution Settings for Every Node */}
-            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+            <div className="pt-3 border-t border-[color:var(--panel-border)] space-y-3">
               <FieldSelect
                 label="Comportement si erreur"
                 value={node.onError ?? 'stop'}
@@ -1092,36 +1088,36 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
 
         {activeTab === 'contract' && (
           <div className="space-y-3">
-            <div className="p-2.5 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D1117] space-y-2">
+            <div className="panel !rounded-xl p-3.5 space-y-3">
               <div>
-                <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                <div className="text-[11px] font-bold text-[color:var(--text-primary)]">
                   Entrées attendues
                 </div>
-                <p className="text-slate-600 dark:text-slate-400 mt-0.5">{desc.flowContract.inputs}</p>
+                <p className="text-[color:var(--text-secondary)] mt-0.5">{desc.flowContract.inputs}</p>
               </div>
               <div>
-                <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                <div className="text-[11px] font-bold text-[color:var(--text-primary)]">
                   Opération
                 </div>
-                <p className="text-slate-600 dark:text-slate-400 mt-0.5">{desc.flowContract.operation}</p>
+                <p className="text-[color:var(--text-secondary)] mt-0.5">{desc.flowContract.operation}</p>
               </div>
               <div>
-                <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                <div className="text-[11px] font-bold text-[color:var(--text-primary)]">
                   Sorties produites
                 </div>
-                <p className="text-slate-600 dark:text-slate-400 mt-0.5">{desc.flowContract.outputs}</p>
+                <p className="text-[color:var(--text-secondary)] mt-0.5">{desc.flowContract.outputs}</p>
               </div>
               <div>
-                <div className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                <div className="text-[11px] font-semibold text-violet-600 dark:text-violet-300">
                   Conseil terrain
                 </div>
-                <p className="text-slate-600 dark:text-slate-400 mt-0.5">{desc.flowContract.tip}</p>
+                <p className="text-[color:var(--text-secondary)] mt-0.5">{desc.flowContract.tip}</p>
               </div>
             </div>
 
             {desc.flowContract.recommendedNext.length > 0 && desc.outputs.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                <div className="text-[11px] font-bold text-[color:var(--text-primary)]">
                   Chaîner une brique recommandée
                 </div>
                 {desc.flowContract.recommendedNext.map((nextType) => {
@@ -1131,12 +1127,12 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                       key={nextType}
                       type="button"
                       onClick={() => onQuickChainNode(node.id, desc.outputs[0].id, nextType)}
-                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-md border border-slate-200 dark:border-slate-800 hover:border-blue-500 hover:bg-blue-500/5 text-left transition-colors"
+                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl border border-[color:var(--panel-border)] hover:border-violet-500/60 hover:bg-violet-500/5 text-left transition-all lift"
                     >
-                      <span className="font-medium text-slate-800 dark:text-slate-200">
+                      <span className="font-semibold text-[color:var(--text-primary)]">
                         {nextDesc.label}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-400">
+                      <span className="inline-flex items-center gap-1 text-[11px] text-violet-600 dark:text-violet-300">
                         <Plus className="w-3 h-3" />
                         Chaîner
                       </span>
@@ -1151,30 +1147,30 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
         {activeTab === 'output' && (
           <div className="space-y-3">
             {!nodeState?.output ? (
-              <div className="p-4 rounded-md border border-slate-200 dark:border-slate-800 text-center text-slate-500 dark:text-slate-400">
+              <div className="panel !rounded-xl p-6 text-center text-[color:var(--text-muted)]">
                 Exécutez le workflow pour inspecter les données produites par cette brique.
               </div>
             ) : (
               <>
                 <div className="grid grid-cols-3 gap-2 tabular-nums">
-                  <div className="p-2 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D1117]">
-                    <div className="text-[10px] text-slate-500">Handles</div>
+                  <div className="p-2.5 rounded-xl border border-[color:var(--panel-border)] bg-[color:var(--field-bg)]">
+                    <div className="text-[10px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)]">Handles</div>
                     <div className="text-sm font-semibold">{nodeState.output.handles.length}</div>
                   </div>
-                  <div className="p-2 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D1117]">
-                    <div className="text-[10px] text-slate-500">Lignes</div>
+                  <div className="p-2.5 rounded-xl border border-[color:var(--panel-border)] bg-[color:var(--field-bg)]">
+                    <div className="text-[10px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)]">Lignes</div>
                     <div className="text-sm font-semibold">{nodeState.output.summaryRows.length}</div>
                   </div>
-                  <div className="p-2 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D1117]">
-                    <div className="text-[10px] text-slate-500">Durée</div>
+                  <div className="p-2.5 rounded-xl border border-[color:var(--panel-border)] bg-[color:var(--field-bg)]">
+                    <div className="text-[10px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)]">Durée</div>
                     <div className="text-sm font-semibold">{nodeState.durationMs ?? 0} ms</div>
                   </div>
                 </div>
 
                 {nodeState.output.summaryRows.length > 0 && (
-                  <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-md">
+                  <div className="overflow-x-auto border border-[color:var(--panel-border)] rounded-xl">
                     <table className="w-full text-[11px] text-left tabular-nums">
-                      <thead className="bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300">
+                      <thead className="bg-[color:var(--field-bg)] text-[color:var(--text-secondary)]">
                         <tr>
                           {Object.keys(nodeState.output.summaryRows[0]).map((col) => (
                             <th key={col} className="px-2 py-1.5 font-semibold whitespace-nowrap">
@@ -1183,7 +1179,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                      <tbody className="divide-y divide-[color:var(--panel-border)]">
                         {nodeState.output.summaryRows.slice(0, 12).map((row, idx) => (
                           <tr key={idx}>
                             {Object.values(row).map((val, cIdx) => (
@@ -1198,7 +1194,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                   </div>
                 )}
 
-                <pre className="p-2.5 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-950 text-slate-300 font-mono text-[10px] max-h-60 overflow-auto cad-scroll">
+                <pre className="p-3 rounded-xl border border-[color:var(--panel-border)] bg-slate-950 text-slate-300 font-mono text-[10px] max-h-60 overflow-auto cad-scroll">
                   {JSON.stringify(
                     {
                       handles: nodeState.output.handles.slice(0, 15),
@@ -1235,7 +1231,7 @@ function FieldInput({
 }) {
   return (
     <div>
-      <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">
+      <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">
         {label}
       </label>
       <input
@@ -1243,7 +1239,7 @@ function FieldInput({
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className={`w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${
+        className={`field w-full px-3 py-2 text-xs ${
           mono ? 'font-mono' : ''
         }`}
       />
@@ -1264,7 +1260,7 @@ function FieldNumber({
 }) {
   return (
     <div>
-      <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">
+      <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">
         {label}
       </label>
       <input
@@ -1272,7 +1268,7 @@ function FieldNumber({
         step={step}
         value={Number.isFinite(value) ? value : 0}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+        className="field w-full px-3 py-2 text-xs font-mono tabular-nums"
       />
     </div>
   );
@@ -1293,14 +1289,14 @@ function FieldTextarea({
 }) {
   return (
     <div>
-      <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">
+      <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">
         {label}
       </label>
       <textarea
         rows={rows}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${
+        className={`field w-full px-3 py-2 text-xs ${
           mono ? 'font-mono' : ''
         }`}
       />
@@ -1321,13 +1317,13 @@ function FieldSelect({
 }) {
   return (
     <div>
-      <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">
+      <label className="block text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] mb-1.5">
         {label}
       </label>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+        className="field w-full px-3 py-2 text-xs"
       >
         {options.map((opt) =>
           typeof opt === 'string' ? (
@@ -1355,12 +1351,12 @@ function FieldCheckbox({
   onChange: (val: boolean) => void;
 }) {
   return (
-    <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200 cursor-pointer">
+    <label className="flex items-center gap-2 text-xs font-medium text-[color:var(--text-primary)] cursor-pointer">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="rounded border-slate-300 dark:border-slate-600"
+        
       />
       <span>{label}</span>
     </label>

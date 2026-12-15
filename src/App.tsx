@@ -1,6 +1,21 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Command, PauseCircle, Play, Square, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  Boxes,
+  Cable,
+  Check,
+  CheckCircle2,
+  Command,
+  PauseCircle,
+  Play,
+  Sparkles,
+  Square,
+  Workflow,
+  X,
+} from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { BridgeSdkView } from './components/bridge/BridgeSdkView';
+import { CadSessionBadge } from './components/bridge/CadSessionBadge';
 import { GlobalNlpAssistant } from './components/nlp/GlobalNlpAssistant';
 import { NlpStudioView } from './components/nlp/NlpStudioView';
 import { DomainStudiosView } from './components/studios/DomainStudiosView';
@@ -42,6 +57,13 @@ const STORAGE_PGP_KEY = 'kjl_workflows_pgp_aliases_v1';
 const STORAGE_BRIDGE_KEY = 'kjl_workflows_bridge_cfg_v1';
 
 type WorkspaceTab = 'workflows' | 'studios' | 'nlp' | 'bridge';
+
+const WORKSPACE_TABS: Array<{ id: WorkspaceTab; label: string; icon: React.ReactNode }> = [
+  { id: 'workflows', label: 'Workflows Studio', icon: <Workflow className="w-3.5 h-3.5" /> },
+  { id: 'studios', label: 'Studios Métier', icon: <Boxes className="w-3.5 h-3.5" /> },
+  { id: 'nlp', label: 'NLP Studio', icon: <Sparkles className="w-3.5 h-3.5" /> },
+  { id: 'bridge', label: 'Bridge & SDK', icon: <Cable className="w-3.5 h-3.5" /> },
+];
 
 interface HistoryEntry {
   label: string;
@@ -593,101 +615,128 @@ export default function App() {
   const selectedNode = workflow.nodes.find((n) => n.id === selectedNodeId) ?? null;
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
-      {/* Top Bar Contract: Brand wordmark — Concise Nav Links — 1 Primary Action */}
-      <header className="h-12 shrink-0 flex items-center justify-between gap-8 px-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131B]">
-        <a
-          href="#workflows"
-          onClick={(e) => {
-            e.preventDefault();
-            setActiveTab('workflows');
-          }}
-          className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 font-display"
-        >
-          KJL Workflows Studio
-        </a>
+    <div className="relative h-screen w-screen flex flex-col overflow-hidden bg-[color:var(--bg-app)] text-[color:var(--text-primary)]">
+      {/* Ambient gradient orbs */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-violet-600/15 dark:bg-violet-600/25 blur-3xl" />
+        <div className="absolute -bottom-48 -right-40 w-[560px] h-[560px] rounded-full bg-cyan-500/12 dark:bg-cyan-500/18 blur-3xl" />
+      </div>
 
-        <nav className="flex items-center gap-6 text-xs sm:text-sm font-medium">
-          <button
-            type="button"
-            onClick={() => setActiveTab('workflows')}
-            className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-              activeTab === 'workflows'
-                ? 'border-blue-500 text-slate-900 dark:text-white'
-                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            Workflows Studio
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('studios')}
-            className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-              activeTab === 'studios'
-                ? 'border-blue-500 text-slate-900 dark:text-white'
-                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            Studios Métier
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('nlp')}
-            className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-              activeTab === 'nlp'
-                ? 'border-blue-500 text-slate-900 dark:text-white'
-                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            NLP Studio
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('bridge')}
-            className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-              activeTab === 'bridge'
-                ? 'border-blue-500 text-slate-900 dark:text-white'
-                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            Bridge & SDK
-          </button>
+      {/* Top Bar: Brand — Segmented Nav — Primary Action */}
+      <header className="relative z-30 h-14 shrink-0 flex items-center justify-between gap-4 px-4 sm:px-6 border-b border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl">
+        <button
+          type="button"
+          onClick={() => setActiveTab('workflows')}
+          className="flex items-center gap-2.5 group shrink-0"
+          title="KJL Workflows Studio"
+        >
+          <span className="relative grid place-items-center w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 text-white shadow-lg shadow-violet-600/30 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+            <Workflow className="w-4 h-4" />
+          </span>
+          <span className="text-sm sm:text-base font-bold tracking-tight whitespace-nowrap font-display">
+            KJL <span className="text-gradient">Workflows Studio</span>
+          </span>
+        </button>
+
+        <nav className="hidden md:flex items-center gap-1 p-1 rounded-xl border border-[color:var(--panel-border)] bg-[color:var(--field-bg)]">
+          {WORKSPACE_TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                  isActive
+                    ? 'text-white'
+                    : 'text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)]'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="workspace-nav-pill"
+                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 shadow-md shadow-violet-600/40"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  {tab.icon}
+                  {tab.label}
+                </span>
+              </button>
+            );
+          })}
         </nav>
 
-        <div className="shrink-0">
+        {/* Mobile compact nav */}
+        <nav className="flex md:hidden items-center gap-1">
+          {WORKSPACE_TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              title={tab.label}
+              className={`p-2 rounded-lg transition-colors ${
+                activeTab === tab.id
+                  ? 'bg-violet-600/15 text-violet-600 dark:text-violet-300'
+                  : 'text-[color:var(--text-secondary)]'
+              }`}
+            >
+              {tab.icon}
+            </button>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <CadSessionBadge />
           {activeTab === 'workflows' ? (
             isRunning ? (
-              <button
+              <motion.button
                 type="button"
                 onClick={handleStopPipeline}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md bg-red-600 hover:bg-red-500 text-white whitespace-nowrap shrink-0"
+                whileTap={{ scale: 0.95 }}
+                className="relative inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-red-600 to-rose-500 text-white shadow-lg shadow-red-600/40"
               >
-                <Square className="w-3.5 h-3.5" />
-                Arrêter
-              </button>
+                <span className="absolute inset-0 rounded-xl bg-red-500/40 animate-ping" style={{ animationDuration: '1.6s' }} />
+                <Square className="relative w-3.5 h-3.5" />
+                <span className="relative">Arrêter</span>
+              </motion.button>
             ) : (
-              <button
+              <motion.button
                 type="button"
                 onClick={handleRunPipeline}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md bg-blue-600 hover:bg-blue-500 text-white whitespace-nowrap shrink-0"
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                className="btn btn-primary !px-4 !py-2 !text-xs"
               >
-                <Play className="w-3.5 h-3.5" />
+                <Play className="w-3.5 h-3.5 fill-current" />
                 Exécuter le flux
-              </button>
+              </motion.button>
             )
           ) : (
-            <button
+            <motion.button
               type="button"
               onClick={() => setActiveTab('workflows')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md bg-blue-600 hover:bg-blue-500 text-white whitespace-nowrap shrink-0"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              className="btn btn-primary !px-4 !py-2 !text-xs"
             >
               Ouvrir le studio
-            </button>
+            </motion.button>
           )}
         </div>
       </header>
 
-      {/* Main Content Area */}
+      {/* Main Content Area — animated tab transitions */}
+      <AnimatePresence mode="wait">
+      <motion.div
+        key={activeTab}
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -10 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 flex-1 flex flex-col min-h-0"
+      >
       {activeTab === 'workflows' && (
         <div className="flex-1 flex flex-col min-h-0">
           <WorkflowToolbar
@@ -778,9 +827,13 @@ export default function App() {
 
           {/* Manual Validation Gate Banner */}
           {pendingPause && (
-            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-amber-500/40 bg-amber-500/15 text-amber-900 dark:text-amber-200 text-xs">
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-amber-400/40 bg-amber-400/10 backdrop-blur-md text-amber-900 dark:text-amber-200 text-xs"
+            >
               <div className="flex items-center gap-2 font-medium">
-                <PauseCircle className="w-4 h-4 text-amber-500 shrink-0" />
+                <PauseCircle className="w-4 h-4 text-amber-500 shrink-0 anim-pulse-dot" />
                 <span>
                   Validation manuelle ({pendingPause.node.label}) :{' '}
                   {pendingPause.node.config.promptMessage || 'Confirmer la suite du pipeline ?'} ·{' '}
@@ -791,7 +844,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => pendingPause.resolve(false)}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded bg-slate-700 text-white hover:bg-slate-600 font-medium"
+                  className="btn !px-3 !py-1 !text-[11px] bg-slate-700 hover:bg-slate-600 text-white"
                 >
                   <X className="w-3.5 h-3.5" />
                   Arrêter
@@ -799,13 +852,13 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => pendingPause.resolve(true)}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-500 font-semibold"
+                  className="btn btn-success !px-3 !py-1 !text-[11px]"
                 >
                   <Check className="w-3.5 h-3.5" />
                   Valider et continuer
                 </button>
               </div>
-            </div>
+            </motion.div>
           )}
 
           {/* Main 3-Pane Visual Programming Workspace */}
@@ -945,18 +998,29 @@ export default function App() {
           onProbeBridge={handleProbeBridge}
         />
       )}
+      </motion.div>
+      </AnimatePresence>
 
-      {/* Discrete Global Transversal Command Launcher (non-canvas views; Ctrl+K active everywhere) */}
+      {/* Global NLP Command Launcher FAB */}
       {activeTab !== 'workflows' && (
-        <button
+        <motion.button
           type="button"
           onClick={() => setShowGlobalNlp(true)}
           title="Ouvrir la commande NLP transversale (Ctrl+K)"
-          className="fixed bottom-4 right-5 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white/95 dark:bg-[#161B22]/95 text-slate-700 dark:text-slate-200 hover:border-blue-500 text-xs font-medium shadow-md"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          whileHover={{ scale: 1.06 }}
+          whileTap={{ scale: 0.94 }}
+          className="fixed bottom-5 right-5 z-40 panel flex items-center gap-2 pl-2.5 pr-3 py-2 rounded-full text-xs font-semibold text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)]"
         >
-          <Command className="w-3.5 h-3.5 text-blue-500" />
-          <span>NLP (Ctrl+K)</span>
-        </button>
+          <span className="grid place-items-center w-6 h-6 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/40">
+            <Command className="w-3.5 h-3.5" />
+          </span>
+          <span>NLP</span>
+          <kbd className="hidden sm:inline px-1.5 py-0.5 rounded-md border border-[color:var(--panel-border)] bg-[color:var(--field-bg)] font-mono text-[10px] text-[color:var(--text-muted)]">
+            Ctrl K
+          </kbd>
+        </motion.button>
       )}
 
       {/* Global Transversal Command Assistant Modal */}
@@ -989,21 +1053,30 @@ export default function App() {
         onOpenNlpStudio={() => setActiveTab('nlp')}
       />
 
-      {/* Non-intrusive Floating Toast */}
-      {toast && (
-        <div
-          role="status"
-          className={`fixed bottom-5 right-5 z-50 px-3.5 py-2 rounded-md border text-xs font-medium shadow-lg ${
-            toast.tone === 'error'
-              ? 'bg-red-950 border-red-700 text-red-100'
-              : toast.tone === 'success'
-              ? 'bg-emerald-950 border-emerald-700 text-emerald-100'
-              : 'bg-slate-900 border-slate-700 text-slate-100'
-          }`}
-        >
-          {toast.message}
-        </div>
-      )}
+      {/* Animated Toast */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key={`${toast.tone}-${toast.message}`}
+            role="status"
+            initial={{ opacity: 0, y: 18, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+            className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl backdrop-blur-xl ${
+              toast.tone === 'error'
+                ? 'bg-red-950/90 border-red-500/50 text-red-100'
+                : toast.tone === 'success'
+                ? 'bg-emerald-950/90 border-emerald-500/50 text-emerald-100'
+                : 'panel !rounded-xl text-[color:var(--text-primary)]'
+            }`}
+          >
+            {toast.tone === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+            {toast.tone === 'error' && <AlertTriangle className="w-4 h-4 text-red-400" />}
+            {toast.message}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

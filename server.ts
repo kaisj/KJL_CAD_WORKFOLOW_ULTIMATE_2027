@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
@@ -8,7 +9,7 @@ import { nlpRepository } from './src/nlp/nlpRepository';
 import type { NlpContextPayload, NlpInterpretProposal } from './src/nlp/types';
 import { WORKFLOW_NODE_DESCRIPTORS } from './src/workflow/nodeRegistry';
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT || 3000);
 
 function createGeminiClient(): GoogleGenAI | null {
   const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
@@ -465,6 +466,147 @@ async function startServer() {
     }
   };
 
+
+  // =========================================================================
+  // KJL Pro Bridge (.NET plugin) — auth token file & instance discovery
+  // =========================================================================
+  const BRIDGE_TOKEN_DIR = path.join(
+    process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'),
+    'KJLProTools'
+  );
+  const BRIDGE_PORT_MIN = 5055;
+  const BRIDGE_PORT_MAX = 5070;
+
+  function readBridgeToken(port: number | null | undefined): string | null {
+    if (port == null) return null;
+    try {
+      const tokenFile = path.join(BRIDGE_TOKEN_DIR, `bridge_token_${port}.txt`);
+      if (fs.existsSync(tokenFile)) {
+        const token = fs.readFileSync(tokenFile, 'utf-8').trim();
+        if (token) return token;
+      }
+    } catch {
+      /* ignore */
+    }
+    return null;
+  }
+
+  function portFromUrl(url: string): number | null {
+    try {
+      const u = new URL(url);
+      if (u.port) return Number(u.port);
+      return u.protocol === 'https:' ? 443 : 80;
+    } catch {
+      return null;
+    }
+  }
+
+  function bridgeHeaders(hostUrl: string, manualToken?: string): Record<string, string> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    const token = (manualToken || '').trim() || readBridgeToken(portFromUrl(hostUrl));
+    if (token) headers['X-KJL-Token'] = token;
+    return headers;
+  }
+
+  // Workflow node type -> plugin /cad/* route (KJLProToolsBridge .NET)
+  const NODE_TO_CAD_ROUTE: Record<string, string> = {
+    source_query_entities: '/cad/check_objects',
+    source_select_cad: '/cad/select_by_criteria',
+    source_scan_blocks: '/cad/scan_blocks',
+    source_fetch_layers: '/cad/fetch_layers',
+    source_manual_handles: '/cad/check_objects',
+    geom_polyline_points: '/cad/get_polylines',
+    action_distribute_polyline: '/cad/distribute_blocks_polyline',
+    action_transform_handles: '/cad/transform_handles',
+    action_batch_modify: '/cad/batch_process_objects',
+    action_create_layer: '/cad/apply_layers',
+    action_colorize_blocks: '/cad/colorize_selected_blocks',
+    action_highlight_blocks: '/cad/highlight_blocks',
+    action_clear_highlights: '/cad/clear_block_highlights',
+    action_replace_blocks: '/cad/replace_blocks',
+    action_purge_blocks: '/cad/purge_unused_blocks',
+    action_drawing_cleanup: '/cad/run_drawing_cleanup',
+    qa_audit_standards: '/cad/run_version_audit',
+    action_sync_takeoff_mleaders: '/cad/sync_takeoff_mleaders',
+    action_edit_attributes: '/cad/batch_edit_attributes',
+    action_cad_command: '/cad/execute_cad_command',
+    action_cad_script: '/cad/execute_cad_command',
+    output_zoom_entities: '/cad/zoom_entity',
+    output_cad_table: '/cad/create_cad_table',
+    output_summary_report: '/cad/get_drawing_stats',
+  };
+
+  // Real-time CAD sessions snapshot (like /api/watchdog in KJL Pro Tools)
+  app.get('/api/bridge/status', async (_req: Request, res: Response) => {
+    const started = Date.now();
+    const ports = Array.from(
+      { length: BRIDGE_PORT_MAX - BRIDGE_PORT_MIN + 1 },
+      (_, i) => BRIDGE_PORT_MIN + i
+    );
+    const snaps = await Promise.all(
+      ports.map(async (port) => {
+        const base = `http://127.0.0.1:${port}`;
+        try {
+          const controller = new AbortController();
+          const t = setTimeout(() => controller.abort(), 800);
+          const headers: Record<string, string> = {};
+          const token = readBridgeToken(port);
+          if (token) headers['X-KJL-Token'] = token;
+          const resp = await fetch(`${base}/cad/state`, { headers, signal: controller.signal });
+          clearTimeout(t);
+          if (!resp.ok) return null;
+          const snap: any = await resp.json().catch(() => null);
+          if (!snap || snap.connected === false) return null;
+          return { ...snap, baseUrl: base };
+        } catch {
+          return null;
+        }
+      })
+    );
+    const instances = snaps.filter(Boolean) as any[];
+    const active = instances.find((i) => i.active_document) || instances[0] || null;
+    return res.json({
+      connected: instances.length > 0,
+      instances,
+      active,
+      checkedAt: new Date().toISOString(),
+      latencyMs: Date.now() - started,
+    });
+  });
+
+  app.post('/api/bridge/activate-document', async (req: Request, res: Response) => {
+    const hostUrl = String(req.body?.hostUrl || '').replace(/\/+$/, '');
+    const authToken = String(req.body?.authToken || '').trim();
+    const file = String(req.body?.file || req.body?.name || '').trim();
+    if (!hostUrl || !file) {
+      return res.status(400).json({ error: 'hostUrl et file sont requis.' });
+    }
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5000);
+      const resp = await fetch(`${hostUrl}/cad/activate_document`, {
+        method: 'POST',
+        headers: bridgeHeaders(hostUrl, authToken),
+        signal: controller.signal,
+        body: JSON.stringify({ file }),
+      });
+      clearTimeout(timeout);
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || data.success === false || data.error) {
+        return res.status(resp.status >= 400 ? resp.status : 500).json({
+          ok: false,
+          error: data.error || `Erreur Bridge HTTP ${resp.status}`,
+        });
+      }
+      return res.json({ ok: true, ...data });
+    } catch (err: any) {
+      return res.status(502).json({
+        ok: false,
+        error: err?.name === 'AbortError' ? 'Delai depasse.' : `Bridge injoignable (${hostUrl}).`,
+      });
+    }
+  });
+
   app.get('/api/bridge/logs', async (req: Request, res: Response) => {
     const hostUrl = String(req.query.hostUrl || '').replace(/\/+$/, '');
     let remoteLogs: any[] = [];
@@ -500,53 +642,54 @@ async function startServer() {
 
     const candidateHosts = [rawHost];
     if (autoScanPorts) {
-      for (let p = 5055; p <= 5062; p++) {
+      for (let p = BRIDGE_PORT_MIN; p <= BRIDGE_PORT_MAX; p++) {
         const candidate = `http://127.0.0.1:${p}`;
         if (!candidateHosts.includes(candidate)) candidateHosts.push(candidate);
       }
     }
 
-    const headers: Record<string, string> = {};
-    if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
-
-    let lastError = `Bridge local non détecté sur ${rawHost}.`;
+    let lastError = `Bridge KJLProToolsBridge non detecte sur ${rawHost}.`;
     for (const candidateHost of candidateHosts) {
       try {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 1500);
-        const resp = await fetch(`${candidateHost}/api/health`, {
+        const resp = await fetch(`${candidateHost}/cad/health`, {
           method: 'GET',
-          headers,
+          headers: bridgeHeaders(candidateHost, authToken),
           signal: controller.signal,
         });
         clearTimeout(timeout);
         const data = await resp.json().catch(() => ({}));
-        if (resp.ok) {
+        if (resp.ok && data.connected !== false) {
+          const acadVersion = data.autocad_version || data.acadVersion || '';
           pushBridgeTerminalLog(
             'INFO',
             'BridgeProbe',
-            `Connecté sur ${candidateHost} (${data.acadVersion || data.version || 'AutoCAD'})`,
+            `Connecte sur ${candidateHost} (AutoCAD ${acadVersion || 'inconnu'}, PID ${data.process_id ?? '?'})`,
             undefined,
             undefined,
-            data.targetFramework
+            undefined
           );
           return res.json({
             connected: true,
             hostUrl: candidateHost,
-            activeDocument: data.activeDocument || data.active_file || undefined,
-            acadVersion: data.acadVersion || data.version || undefined,
-            targetFramework: data.targetFramework || undefined,
-            isCivil3D: Boolean(data.isCivil3D),
+            activeDocument: data.active_document || data.activeDocument || undefined,
+            acadVersion: acadVersion || undefined,
+            processId: data.process_id,
+            port: data.port,
             latencyMs: Date.now() - started,
             checkedAt: new Date().toISOString(),
           });
         }
-        lastError = `HTTP ${resp.status} sur ${candidateHost}`;
+        lastError =
+          resp.status === 401
+            ? `HTTP 401 sur ${candidateHost} — token X-KJL-Token invalide ou absent.`
+            : `HTTP ${resp.status} sur ${candidateHost}`;
       } catch (err: any) {
         lastError =
           err?.name === 'AbortError'
             ? `Timeout (>1.5s) sur ${candidateHost}`
-            : `Connexion refusée sur ${candidateHost}`;
+            : `Connexion refusee sur ${candidateHost}`;
       }
     }
 
@@ -562,7 +705,7 @@ async function startServer() {
       hostUrl: rawHost,
       latencyMs: Date.now() - started,
       checkedAt: new Date().toISOString(),
-      error: `${lastError}. Vérifiez NETLOAD KJLProToolsBridge.dll ou utilisez le mode Simulation.`,
+      error: `${lastError}. Verifiez que KJLProToolsBridge est charge (NETLOAD) dans AutoCAD.`,
     });
   });
 
@@ -571,46 +714,74 @@ async function startServer() {
     const authToken = String(req.body?.authToken || '').trim();
     const { node, inputPayload } = req.body ?? {};
     const nodeLabel = String(node?.label || node?.type || 'Node');
+    const nodeType = String(node?.type || '');
+    const cadRoute = NODE_TO_CAD_ROUTE[nodeType];
+
+    // Local-only node types (logic, scripts, exports) — no AutoCAD round-trip
+    if (!cadRoute) {
+      return res.json({
+        ok: true,
+        output: inputPayload ?? {},
+        message: `Noeud local « ${nodeLabel} » — aucune action AutoCAD.`,
+        skipped: true,
+      });
+    }
+
+    if (nodeType === 'action_cad_script') {
+      const lang = String(node?.config?.language || 'python').toLowerCase();
+      if (lang !== 'autolisp') {
+        return res.status(422).json({
+          ok: false,
+          error: `Les scripts ${lang} ne sont pas executables dans AutoCAD via le bridge .NET.`,
+          errorCode: 'SCRIPT_UNSUPPORTED',
+        });
+      }
+    }
 
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 10000);
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
-
-      const resp = await fetch(`${hostUrl}/api/workflows/execute-node`, {
+      const timeout = setTimeout(() => controller.abort(), 30000);
+      const payload = {
+        ...(node?.config && typeof node.config === 'object' ? node.config : {}),
+        ...(inputPayload && typeof inputPayload === 'object' ? inputPayload : {}),
+      };
+      const resp = await fetch(`${hostUrl}${cadRoute}`, {
         method: 'POST',
-        headers,
+        headers: bridgeHeaders(hostUrl, authToken),
         signal: controller.signal,
-        body: JSON.stringify({ node, inputPayload }),
+        body: JSON.stringify(payload),
       });
       clearTimeout(timeout);
       const data = await resp.json().catch(() => ({}));
-      if (!resp.ok || data.ok === false) {
+      const pluginOk = data.success !== false && data.ok !== false && !data.error;
+      if (!resp.ok || !pluginOk) {
         const errMsg = data.error || `Erreur Bridge HTTP ${resp.status}`;
         pushBridgeTerminalLog(
           'ERROR',
           `BridgeExec:${nodeLabel}`,
           errMsg,
-          data.stackTrace || data.detail,
-          data.errorCode || `HTTP_${resp.status}`,
-          data.framework
+          undefined,
+          data.errorCode || `HTTP_${resp.status}`
         );
         return res.status(resp.status >= 400 ? resp.status : 500).json({
           ok: false,
           error: errMsg,
-          errorCode: data.errorCode,
+          errorCode: data.errorCode || `HTTP_${resp.status}`,
           stackTrace: data.stackTrace,
-          framework: data.framework,
         });
       }
-      pushBridgeTerminalLog('INFO', `BridgeExec:${nodeLabel}`, data.message || 'Exécuté sur AutoCAD');
-      return res.json({ ok: true, ...data });
+      pushBridgeTerminalLog('INFO', `BridgeExec:${nodeLabel}`, `OK via ${cadRoute}`);
+      return res.json({
+        ok: true,
+        output: data.output ?? data.result ?? data,
+        message: data.message || `Execute sur AutoCAD via ${cadRoute}`,
+        bridgeRoute: cadRoute,
+      });
     } catch (err: any) {
       const isAbort = err?.name === 'AbortError';
       const errMsg = isAbort
-        ? `Délai dépassé (>10s) lors de l'exécution de « ${nodeLabel} » dans AutoCAD.`
-        : `Impossible de joindre le Bridge AutoCAD (${hostUrl}).`;
+        ? `Delai depasse (>30s) lors de l'execution de « ${nodeLabel} » dans AutoCAD.`
+        : `Impossible de joindre le Bridge AutoCAD (${hostUrl}). Verifiez X-KJL-Token / NETLOAD.`;
       pushBridgeTerminalLog(
         'ERROR',
         `BridgeExec:${nodeLabel}`,
@@ -644,8 +815,26 @@ async function startServer() {
     }
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`KJL Workflows Studio listening on http://0.0.0.0:${PORT}`);
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    const cyan = '\x1b[36m';
+    const reset = '\x1b[0m';
+    console.log(`\n  ${cyan}➜${reset}  Local:   ${cyan}http://localhost:${PORT}/${reset}`);
+    const nets = Object.values(os.networkInterfaces())
+      .flat()
+      .filter((n): n is os.NetworkInterfaceInfo => Boolean(n && n.family === 'IPv4' && !n.internal))
+      .map((n) => n.address);
+    for (const ip of nets) {
+      console.log(`  ${cyan}➜${reset}  Network: ${cyan}http://${ip}:${PORT}/${reset}`);
+    }
+    console.log('');
+  });
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`Port ${PORT} is already in use. Stop the other process or set PORT env.`);
+    } else {
+      console.error('Server error:', err);
+    }
+    process.exit(1);
   });
 }
 

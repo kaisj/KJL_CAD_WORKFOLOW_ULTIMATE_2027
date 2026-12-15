@@ -434,7 +434,17 @@
       "validatedAt": "2026-12-15T00:00:00.000Z"
     }
   ],
-  "NLPFeedback": [],
+  "NLPFeedback": [
+    {
+      "utterance": "ouvrir autocad 2025",
+      "predictedIntentId": "intent_takeoff_cad_table",
+      "predictedModule": "workflow_studio",
+      "rating": "negative",
+      "id": "fb_gt2e2_a6g1",
+      "status": "pending",
+      "createdAt": "2026-12-15T10:31:22.657Z"
+    }
+  ],
   "NLPEvaluationRuns": [
     {
       "id": "eval_s5whu_kfd3",
@@ -893,6 +903,14 @@
     }
   ],
   "NLPLearningHistory": [
+    {
+      "id": "hist_n051n_a6g2",
+      "action": "feedback_recorded",
+      "actor": "Utilisateur Studio",
+      "summary": "Feedback correctif sur « ouvrir autocad 2025 »",
+      "modelVersion": "v1.0.0",
+      "timestamp": "2026-12-15T10:31:22.658Z"
+    },
     {
       "id": "hist_h5yqu_kfd3",
       "action": "evaluation_run",

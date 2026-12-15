@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronDown,
   CopyPlus,
@@ -128,50 +129,52 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
   );
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121720]">
+    <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl">
       {/* Left: Catalog toggle + Name + Undo/Redo */}
       <div className="flex items-center gap-2 min-w-0">
-        <button
+        <motion.button
           type="button"
           onClick={onTogglePalette}
+          whileTap={{ scale: 0.95 }}
           title={showPalette ? 'Masquer le catalogue de briques' : 'Afficher le catalogue de briques'}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+          className={`btn !px-2.5 !py-1.5 !text-xs ${showPalette ? 'btn-soft' : 'btn-ghost'}`}
         >
           {showPalette ? <PanelLeftClose className="w-3.5 h-3.5" /> : <PanelLeftOpen className="w-3.5 h-3.5" />}
           <span>Briques</span>
-        </button>
+        </motion.button>
 
         <input
           type="text"
           value={workflow.name}
           onChange={(e) => onRenameWorkflow(e.target.value)}
           aria-label="Nom du workflow"
-          className="w-48 sm:w-64 px-2.5 py-1.5 text-xs font-semibold rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D1117] text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40 truncate"
+          className="field w-48 sm:w-64 px-3 py-1.5 text-xs font-semibold truncate"
         />
 
-        <div className="flex items-center border border-slate-200 dark:border-slate-700 rounded-md overflow-hidden shrink-0">
+        <div className="flex items-center panel !rounded-lg overflow-hidden shrink-0">
           <button
             type="button"
             disabled={!canUndo}
             onClick={onUndo}
             title={undoLabel ? `Annuler : ${undoLabel}` : 'Annuler (Ctrl+Z)'}
-            className="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 transition-colors"
+            className="p-1.5 text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)] hover:bg-[color:var(--field-bg)] transition-colors disabled:opacity-35"
           >
             <Undo2 className="w-3.5 h-3.5" />
           </button>
-          <div className="w-px h-4 bg-slate-200 dark:bg-slate-700" />
+          <div className="w-px h-4 bg-[color:var(--panel-border)]" />
           <button
             type="button"
             disabled={!canRedo}
             onClick={onRedo}
             title={redoLabel ? `Rétablir : ${redoLabel}` : 'Rétablir (Ctrl+Y)'}
-            className="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 transition-colors"
+            className="p-1.5 text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)] hover:bg-[color:var(--field-bg)] transition-colors disabled:opacity-35"
           >
             <Redo2 className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <span className="hidden xl:inline-block text-xs text-slate-500 dark:text-slate-400 truncate max-w-[200px]">
+        <span className="hidden xl:inline-flex items-center gap-1.5 text-xs text-[color:var(--text-muted)] truncate max-w-[220px]">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 anim-pulse-dot" />
           {activeDrawingName} · {workflow.nodes.length} nœuds
         </span>
       </div>
@@ -179,26 +182,34 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
       {/* Center: Templates, Save, Import/Export */}
       <div className="flex items-center gap-1.5 flex-wrap">
         <div className="relative" ref={templateMenuRef}>
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.96 }}
             onClick={() => setShowTemplateMenu((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+            className={`btn !px-2.5 !py-1.5 !text-xs ${showTemplateMenu ? 'btn-soft' : 'btn-ghost'}`}
           >
             <FolderOpen className="w-3.5 h-3.5" />
             <span>Modèles & Pipelines</span>
-            <ChevronDown className="w-3.5 h-3.5 opacity-70" />
-          </button>
+            <ChevronDown className={`w-3.5 h-3.5 opacity-70 transition-transform ${showTemplateMenu ? 'rotate-180' : ''}`} />
+          </motion.button>
 
+          <AnimatePresence>
           {showTemplateMenu && (
-            <div className="absolute left-0 mt-1.5 w-80 sm:w-96 z-50 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] shadow-xl overflow-hidden">
-              <div className="p-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
-                <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <motion.div
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={{ duration: 0.16 }}
+              className="absolute left-0 mt-2 w-80 sm:w-96 z-50 panel !rounded-2xl overflow-hidden !bg-[color:var(--panel-bg-solid)]"
+            >
+              <div className="p-2.5 border-b border-[color:var(--panel-border)] flex items-center gap-2">
+                <Search className="w-3.5 h-3.5 text-[color:var(--text-muted)] shrink-0" />
                 <input
                   type="text"
                   value={menuSearch}
                   onChange={(e) => setMenuSearch(e.target.value)}
                   placeholder="Rechercher un modèle ou pipeline…"
-                  className="w-full text-xs bg-transparent text-slate-900 dark:text-slate-100 focus:outline-none"
+                  className="field w-full !border-0 !bg-transparent !shadow-none px-2 py-1 text-xs"
                 />
                 <button
                   type="button"
@@ -206,23 +217,24 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
                     onNewBlankWorkflow();
                     setShowTemplateMenu(false);
                   }}
-                  className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded bg-blue-600 text-white hover:bg-blue-500 whitespace-nowrap shrink-0"
+                  className="btn btn-primary !px-2.5 !py-1 !text-[11px] whitespace-nowrap shrink-0"
                 >
                   <FilePlus2 className="w-3 h-3" />
                   Vierge
                 </button>
               </div>
 
-              <div className="max-h-80 overflow-y-auto cad-scroll divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="max-h-80 overflow-y-auto cad-scroll divide-y divide-[color:var(--panel-border)]">
                 {filteredSaved.length > 0 && (
                   <div className="p-2">
-                    <div className="px-1.5 py-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <div className="px-1.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)]">
                       Mes workflows sauvegardés ({filteredSaved.length})
                     </div>
                     {filteredSaved.map((item) => (
-                      <div
+                      <motion.div
                         key={item.id}
-                        className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800/70"
+                        layout
+                        className="group flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-[color:var(--field-bg)] transition-colors"
                       >
                         <button
                           type="button"
@@ -232,14 +244,15 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
                           }}
                           className="text-left min-w-0 flex-1"
                         >
-                          <div className="text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
+                          <div className="text-xs font-semibold text-[color:var(--text-primary)] truncate">
+                            {item.isPinned && <span className="text-amber-500 mr-1">★</span>}
                             {item.name}
                           </div>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          <div className="text-[11px] text-[color:var(--text-muted)] truncate">
                             {item.nodes.length} briques · {item.edges.length} liens
                           </div>
                         </button>
-                        <div className="flex items-center gap-1 shrink-0">
+                        <div className="flex items-center gap-0.5 shrink-0 opacity-70 group-hover:opacity-100 transition-opacity">
                           <button
                             type="button"
                             onClick={() => {
@@ -247,7 +260,7 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
                               setShowTemplateMenu(false);
                             }}
                             title="Insérer dans le graphe courant"
-                            className="p-1 text-slate-500 hover:text-blue-500 rounded"
+                            className="icon-btn !w-6 !h-6 !rounded-md hover:!text-violet-500"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
@@ -255,9 +268,7 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
                             type="button"
                             onClick={() => onTogglePinSaved(item.id)}
                             title="Épingler"
-                            className={`p-1 rounded ${
-                              item.isPinned ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'
-                            }`}
+                            className={`icon-btn !w-6 !h-6 !rounded-md ${item.isPinned ? 'text-amber-500' : ''}`}
                           >
                             <Star className="w-3.5 h-3.5" fill={item.isPinned ? 'currentColor' : 'none'} />
                           </button>
@@ -265,24 +276,24 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
                             type="button"
                             onClick={() => onDeleteSaved(item.id)}
                             title="Supprimer"
-                            className="p-1 text-slate-400 hover:text-red-500 rounded"
+                            className="icon-btn danger !w-6 !h-6 !rounded-md"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 )}
 
                 <div className="p-2">
-                  <div className="px-1.5 py-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  <div className="px-1.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)]">
                     Modèles & Snippets KJL ({filteredTemplates.length})
                   </div>
                   {filteredTemplates.map((tpl) => (
                     <div
                       key={tpl.id}
-                      className="flex items-center justify-between gap-2 px-2 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800/70"
+                      className="flex items-center justify-between gap-2 px-2 py-2 rounded-lg hover:bg-[color:var(--field-bg)] transition-colors"
                     >
                       <button
                         type="button"
@@ -292,10 +303,10 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
                         }}
                         className="text-left min-w-0 flex-1"
                       >
-                        <div className="text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
+                        <div className="text-xs font-semibold text-[color:var(--text-primary)] truncate">
                           {tpl.name}
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        <div className="text-[11px] text-[color:var(--text-muted)] truncate">
                           {tpl.category} · {tpl.nodes.length} briques
                         </div>
                       </button>
@@ -306,7 +317,7 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
                           setShowTemplateMenu(false);
                         }}
                         title="Insérer ce snippet dans le graphe courant"
-                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-colors shrink-0"
+                        className="btn btn-soft !px-2.5 !py-1 !text-[11px] shrink-0"
                       >
                         <Plus className="w-3 h-3" />
                         Insérer
@@ -315,15 +326,16 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
                   ))}
                 </div>
               </div>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </div>
 
         <button
           type="button"
           onClick={onSaveCurrent}
           title="Sauvegarder dans le navigateur"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+          className="btn btn-ghost !px-2.5 !py-1.5 !text-xs"
         >
           <Save className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Sauvegarder</span>
@@ -333,7 +345,7 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
           type="button"
           onClick={onSaveAsCopy}
           title="Dupliquer / Sauvegarder sous…"
-          className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+          className="icon-btn"
         >
           <CopyPlus className="w-3.5 h-3.5" />
         </button>
@@ -349,7 +361,7 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           title="Importer un fichier .kjlflow.json"
-          className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+          className="icon-btn"
         >
           <Upload className="w-3.5 h-3.5" />
         </button>
@@ -357,7 +369,7 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
           type="button"
           onClick={onExportJson}
           title="Exporter en .kjlflow.json"
-          className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+          className="icon-btn"
         >
           <Download className="w-3.5 h-3.5" />
         </button>
@@ -365,14 +377,12 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
 
       {/* Right: Mode switch + Integrated NLP tool + Debugger + Run */}
       <div className="flex items-center gap-2 shrink-0">
-        <div className="flex items-center p-0.5 rounded-md bg-slate-100 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800">
+        <div className="flex items-center p-1 rounded-xl border border-[color:var(--panel-border)] bg-[color:var(--field-bg)]">
           <button
             type="button"
             onClick={() => onSetDryRun(true)}
-            className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
-              dryRun
-                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            className={`tab-pill !px-3 !py-1 !text-[11px] ${
+              dryRun ? 'active !bg-gradient-to-r !from-sky-500 !to-cyan-500 !shadow-sky-500/40' : ''
             }`}
           >
             Simulation
@@ -380,10 +390,8 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
           <button
             type="button"
             onClick={() => onSetDryRun(false)}
-            className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
-              !dryRun
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            className={`tab-pill !px-3 !py-1 !text-[11px] ${
+              !dryRun ? 'active !bg-gradient-to-r !from-amber-500 !to-orange-500 !shadow-amber-500/40' : ''
             }`}
           >
             AutoCAD Réel
@@ -394,11 +402,7 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
           type="button"
           onClick={onTogglePromptBar}
           title="Outil NLP intégré pour générer ou chaîner des briques"
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${
-            showPromptBar
-              ? 'border-blue-500 bg-blue-500/10 text-blue-600 dark:text-blue-400'
-              : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }`}
+          className={`btn !px-2.5 !py-1.5 !text-xs ${showPromptBar ? 'btn-soft' : 'btn-ghost'}`}
         >
           <Sparkles className="w-3.5 h-3.5" />
           <span>Outil NLP</span>
@@ -408,11 +412,7 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
           type="button"
           onClick={onToggleLogsDrawer}
           title="Journal d'exécution, données XYZ & annulation"
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${
-            showLogsDrawer
-              ? 'border-blue-500 bg-blue-500/10 text-blue-600 dark:text-blue-400'
-              : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }`}
+          className={`btn !px-2.5 !py-1.5 !text-xs ${showLogsDrawer ? 'btn-soft' : 'btn-ghost'}`}
         >
           <TerminalSquare className="w-3.5 h-3.5" />
           <span className="hidden md:inline">Débogueur</span>
@@ -422,29 +422,33 @@ export const WorkflowToolbar: React.FC<WorkflowToolbarProps> = ({
           type="button"
           onClick={onToggleTheme}
           title={isDark ? 'Passer en mode clair (Papier DAO)' : 'Passer en mode sombre (Graphite)'}
-          className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+          className="icon-btn"
         >
           {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
         </button>
 
         {isRunning ? (
-          <button
+          <motion.button
             type="button"
             onClick={onStopPipeline}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md bg-red-600 hover:bg-red-500 text-white transition-colors whitespace-nowrap shrink-0"
+            whileTap={{ scale: 0.95 }}
+            className="btn btn-danger !px-3.5 !py-1.5 !text-xs relative overflow-hidden"
           >
-            <Square className="w-3.5 h-3.5" />
-            <span>Arrêter</span>
-          </button>
+            <span className="absolute inset-0 bg-white/10 animate-pulse" />
+            <Square className="relative w-3.5 h-3.5" />
+            <span className="relative">Arrêter</span>
+          </motion.button>
         ) : (
-          <button
+          <motion.button
             type="button"
             onClick={onRunPipeline}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md bg-blue-600 hover:bg-blue-500 text-white transition-colors whitespace-nowrap shrink-0"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="btn btn-primary !px-3.5 !py-1.5 !text-xs"
           >
-            <Play className="w-3.5 h-3.5" />
+            <Play className="w-3.5 h-3.5 fill-current" />
             <span>Exécuter</span>
-          </button>
+          </motion.button>
         )}
       </div>
     </div>

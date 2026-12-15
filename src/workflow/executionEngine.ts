@@ -12,6 +12,34 @@ import type {
   WorkflowRevertRecord,
 } from './types';
 
+// Node types that require a round-trip to the real AutoCAD bridge (.NET plugin).
+// Everything else (logic, scripts, exports, manual inputs) is evaluated locally
+// even when the bridge is active.
+const BRIDGE_NODE_TYPES = new Set([
+  'source_query_entities',
+  'source_select_cad',
+  'source_scan_blocks',
+  'source_fetch_layers',
+  'geom_polyline_points',
+  'action_distribute_polyline',
+  'action_transform_handles',
+  'action_batch_modify',
+  'action_create_layer',
+  'action_colorize_blocks',
+  'action_highlight_blocks',
+  'action_clear_highlights',
+  'action_replace_blocks',
+  'action_purge_blocks',
+  'action_drawing_cleanup',
+  'qa_audit_standards',
+  'action_sync_takeoff_mleaders',
+  'action_edit_attributes',
+  'action_cad_command',
+  'action_cad_script',
+  'output_zoom_entities',
+  'output_cad_table',
+]);
+
 function emptyPayload(): WorkflowPayload {
   return {
     handles: [],
@@ -247,8 +275,8 @@ export async function runWorkflowPipeline(
       let branchTaken: 'out' | 'true' | 'false' = 'out';
       let message = 'Exécuté';
 
-      // Execute against real AutoCAD Bridge if not dryRun
-      if (!dryRun) {
+      // Execute against real AutoCAD Bridge if not dryRun and node is CAD-bound
+      if (!dryRun && BRIDGE_NODE_TYPES.has(node.type)) {
         const entityMeta = node.config?.entityType
           ? getAutoCadEntityMeta(String(node.config.entityType))
           : null;

@@ -416,7 +416,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
 
   if (loading && !nlpState) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-slate-50 dark:bg-[#0D1117] text-xs text-slate-500">
+      <div className="flex-1 flex items-center justify-center bg-slate-50 dark:bg-[#0D1117] text-xs text-[color:var(--text-muted)]">
         Chargement du sous-système KJL NLP Studio…
       </div>
     );
@@ -433,19 +433,19 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-slate-50 dark:bg-[#0D1117] text-slate-900 dark:text-slate-100">
       {/* Unified Header + Metrics Strip */}
-      <div className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] px-6 py-4">
+      <div className="border-b border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] px-6 py-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base sm:text-lg font-bold text-[color:var(--text-primary)]">
               KJL NLP Studio — Couche Intelligente Transversale
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[color:var(--text-muted)]">
               Module natif unifié sur le registre des 29 briques, le moteur Workflows Studio et le Bridge AutoCAD/Civil 3D.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-[color:var(--text-secondary)] tabular-nums">
             <span>
-              Modèle actif : <strong className="text-slate-900 dark:text-white">{nlpState.activeModelVersion}</strong>
+              Modèle actif : <strong className="text-[color:var(--text-primary)]">{nlpState.activeModelVersion}</strong>
             </span>
             <span className="text-slate-300 dark:text-slate-700">·</span>
             <span>
@@ -472,10 +472,10 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
               key={t.id}
               type="button"
               onClick={() => setSubTab(t.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-colors whitespace-nowrap ${
                 subTab === t.id
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-slate-100 dark:bg-[#161B22] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+                  ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-600/30'
+                  : 'bg-[color:var(--field-bg)] text-[color:var(--text-secondary)] hover:bg-slate-200 dark:hover:bg-slate-800'
               }`}
             >
               {t.icon}
@@ -497,24 +497,24 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
           {subTab === 'playground' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-5 space-y-4">
-                <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-4">
+                <div className="panel !rounded-2xl p-4 bg-[color:var(--panel-bg)] space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-[color:var(--text-muted)]">
                       Requête en langage naturel
                     </h3>
-                    <span className="text-[11px] text-slate-500 tabular-nums">
+                    <span className="text-[11px] text-[color:var(--text-muted)] tabular-nums">
                       Modèle {nlpState.activeModelVersion}
                     </span>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <label className="block text-xs font-medium text-[color:var(--text-secondary)]">
                       Contexte applicatif cible
                     </label>
                     <select
                       value={contextModule}
                       onChange={(e) => setContextModule(e.target.value as NlpTargetModule)}
-                      className="w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B0F14] text-xs"
+                      className="w-full px-3 py-2 rounded-xl border border-[color:var(--panel-border-strong)] bg-white dark:bg-[#0B0F14] text-xs"
                     >
                       {(Object.keys(MODULE_LABELS) as NlpTargetModule[]).map((mod) => (
                         <option key={mod} value={mod}>
@@ -525,7 +525,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <label className="block text-xs font-medium text-[color:var(--text-secondary)]">
                       Instruction métier (FR / EN / Jargon CAO)
                     </label>
                     <textarea
@@ -533,7 +533,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                       value={utterance}
                       onChange={(e) => setUtterance(e.target.value)}
                       placeholder="Décrivez l'automatisation AutoCAD, script Python, audit QA/QC ou export Excel..."
-                      className="w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B0F14] text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                      className="w-full px-3 py-2 rounded-xl border border-[color:var(--panel-border-strong)] bg-white dark:bg-[#0B0F14] text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/50"
                     />
                   </div>
 
@@ -546,8 +546,8 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                           onClick={() => setInterpretMode(m)}
                           className={`px-2 py-1 rounded text-[11px] font-medium ${
                             interpretMode === m
-                              ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white'
-                              : 'text-slate-500 dark:text-slate-400'
+                              ? 'bg-white dark:bg-slate-700 text-[color:var(--text-primary)]'
+                              : 'text-[color:var(--text-muted)]'
                           }`}
                         >
                           {m === 'auto' ? 'Auto' : m === 'deterministic' ? 'Local' : 'Gemini'}
@@ -555,7 +555,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                       ))}
                     </div>
 
-                    <label className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 cursor-pointer">
+                    <label className="inline-flex items-center gap-1.5 text-[color:var(--text-secondary)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={insertSafetyPause}
@@ -570,14 +570,14 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                     type="button"
                     disabled={interpreting || !utterance.trim()}
                     onClick={handleInterpret}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold disabled:opacity-50"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:brightness-110 text-white shadow-lg shadow-violet-600/30 text-xs font-semibold disabled:opacity-50"
                   >
                     <Play className="w-3.5 h-3.5" />
                     {interpreting ? 'Analyse NLP en cours…' : 'Interpréter et prévisualiser'}
                   </button>
 
-                  <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
-                    <div className="text-[11px] font-medium text-slate-500">Exemples rapides :</div>
+                  <div className="pt-2 border-t border-[color:var(--panel-border)] space-y-1.5">
+                    <div className="text-[11px] font-medium text-[color:var(--text-muted)]">Exemples rapides :</div>
                     <div className="flex flex-wrap gap-1.5">
                       {SAMPLE_UTTERANCES.map((s) => (
                         <button
@@ -599,32 +599,32 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
 
               <div className="lg:col-span-7 space-y-4">
                 {!proposal ? (
-                  <div className="p-8 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white/60 dark:bg-[#11161F]/60 text-center space-y-2">
+                  <div className="p-8 rounded-lg border border-dashed border-[color:var(--panel-border-strong)] bg-white/60 dark:bg-[#11161F]/60 text-center space-y-2">
                     <Activity className="w-6 h-6 mx-auto text-slate-400" />
                     <div className="text-sm font-medium text-slate-700 dark:text-slate-200">
                       Aperçu de l’interprétation transversale (9 étapes)
                     </div>
-                    <p className="text-xs text-slate-500 max-w-md mx-auto">
+                    <p className="text-xs text-[color:var(--text-muted)] max-w-md mx-auto">
                       Lancez une analyse pour inspecter l’intention détectée, la normalisation des synonymes, les entités extraites et le pipeline proposé avant toute exécution.
                     </p>
                   </div>
                 ) : (
-                  <div className="p-5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-4">
-                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+                  <div className="p-5 panel !rounded-2xl bg-[color:var(--panel-bg)] space-y-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[color:var(--panel-border)] pb-3">
                       <div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-[color:var(--text-muted)]">
                           Module cible :{' '}
-                          <strong className="text-slate-900 dark:text-white">
+                          <strong className="text-[color:var(--text-primary)]">
                             {MODULE_LABELS[proposal.targetModule]}
                           </strong>{' '}
                           · Moteur : {proposal.engine === 'gemini' ? 'Gemini enrichi' : 'NLP Core local'}
                         </div>
-                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
+                        <h3 className="text-sm font-bold text-[color:var(--text-primary)] mt-0.5">
                           {proposal.intentName}
                         </h3>
                       </div>
                       <div className="text-right tabular-nums">
-                        <div className="text-xs text-slate-500">Confiance</div>
+                        <div className="text-xs text-[color:var(--text-muted)]">Confiance</div>
                         <div
                           className={`text-base font-bold ${
                             proposal.confidence >= 0.75
@@ -638,14 +638,14 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                     </div>
 
                     <div className="text-xs space-y-1">
-                      <div className="text-slate-500">Utterance normalisée (synonymes appliqués) :</div>
-                      <div className="p-2 rounded bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-800 font-mono text-[11px]">
+                      <div className="text-[color:var(--text-muted)]">Utterance normalisée (synonymes appliqués) :</div>
+                      <div className="p-2 rounded bg-[color:var(--field-bg)] border border-[color:var(--panel-border)] font-mono text-[11px]">
                         {proposal.normalizedUtterance}
                       </div>
                     </div>
 
                     <div className="text-xs space-y-1.5">
-                      <div className="text-slate-500">Entités extraites :</div>
+                      <div className="text-[color:var(--text-muted)]">Entités extraites :</div>
                       {Object.keys(proposal.extractedEntities).length === 0 ? (
                         <div className="text-slate-400 italic">Aucune entité explicite détectée (paramètres par défaut du registre).</div>
                       ) : (
@@ -653,7 +653,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                           {Object.entries(proposal.extractedEntities).map(([k, v]) => (
                             <span
                               key={k}
-                              className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] font-mono text-[11px]"
+                              className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-[color:var(--field-bg)] font-mono text-[11px]"
                             >
                               {k}: <strong>{String(v)}</strong>
                             </span>
@@ -663,13 +663,13 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                     </div>
 
                     <div className="text-xs space-y-2">
-                      <div className="text-slate-500">
+                      <div className="text-[color:var(--text-muted)]">
                         Pipeline de briques proposé ({proposal.steps.length} étapes) :
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         {proposal.steps.map((s, i) => (
                           <React.Fragment key={i}>
-                            <div className="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs">
+                            <div className="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-[color:var(--field-bg)] text-xs">
                               <span className="font-semibold">{i + 1}. {s.label}</span>
                               <span className="ml-1.5 text-[10px] font-mono text-slate-400">{s.nodeType}</span>
                             </div>
@@ -699,13 +699,13 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                     )}
 
                     {/* Explicit Confirmation Dispatch */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[color:var(--panel-border)]">
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           disabled={proposal.validationErrors.length > 0 || proposal.steps.length === 0}
                           onClick={() => onApplyProposalToWorkflow(proposal, 'append')}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[color:var(--panel-border-strong)] text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           Chaîner au graphe
@@ -714,7 +714,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                           type="button"
                           disabled={proposal.validationErrors.length > 0 || proposal.steps.length === 0}
                           onClick={() => onApplyProposalToWorkflow(proposal, 'replace')}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold disabled:opacity-45"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white text-xs font-semibold disabled:opacity-45"
                         >
                           <Check className="w-3.5 h-3.5" />
                           Confirmer & Ouvrir dans Workflows Studio
@@ -723,9 +723,9 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                     </div>
 
                     {/* Feedback Capture Section */}
-                    <div className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F14] space-y-2">
+                    <div className="p-3 rounded border border-[color:var(--panel-border)] bg-[color:var(--field-bg)] space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-medium text-slate-700 dark:text-slate-300">
+                        <span className="font-medium text-[color:var(--text-secondary)]">
                           Évaluation opérateur (apprentissage contrôlé) :
                         </span>
                         {feedbackSent ? (
@@ -759,7 +759,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                           <select
                             value={correctedIntentId}
                             onChange={(e) => setCorrectedIntentId(e.target.value)}
-                            className="px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#11161F] text-[11px]"
+                            className="px-2.5 py-1.5 rounded border border-[color:var(--panel-border-strong)] bg-[color:var(--panel-bg)] text-[11px]"
                           >
                             {nlpState.NLPIntents.map((i) => (
                               <option key={i.id} value={i.id}>
@@ -772,7 +772,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                             value={correctionNote}
                             onChange={(e) => setCorrectionNote(e.target.value)}
                             placeholder="Note corrective optionnelle…"
-                            className="px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#11161F] text-[11px]"
+                            className="px-2.5 py-1.5 rounded border border-[color:var(--panel-border-strong)] bg-[color:var(--panel-bg)] text-[11px]"
                           />
                         </div>
                       )}
@@ -788,9 +788,9 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
             <div className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Intents List */}
-                <div className="lg:col-span-8 p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-3">
+                <div className="lg:col-span-8 panel !rounded-2xl p-4 bg-[color:var(--panel-bg)] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold">
+                    <h3 className="text-sm font-bold">
                       Registre des Intentions ({nlpState.NLPIntents.length})
                     </h3>
                     <input
@@ -798,25 +798,25 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                       value={intentSearch}
                       onChange={(e) => setIntentSearch(e.target.value)}
                       placeholder="Rechercher intention ou mot-clé…"
-                      className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs w-60"
+                      className="px-3 py-1.5 rounded-xl border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs w-60"
                     />
                   </div>
-                  <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                  <div className="divide-y divide-[color:var(--panel-border)]">
                     {filteredIntents.map((intent) => (
                       <div key={intent.id} className="py-3 flex items-start justify-between gap-3">
                         <div className="space-y-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                            <span className="text-xs font-semibold text-[color:var(--text-primary)]">
                               {intent.name}
                             </span>
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-[11px] text-[color:var(--text-muted)]">
                               · {MODULE_LABELS[intent.targetModule]}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                          <p className="text-xs text-[color:var(--text-muted)]">
                             {intent.description}
                           </p>
-                          <div className="text-[11px] font-mono text-slate-500 truncate">
+                          <div className="text-[11px] font-mono text-[color:var(--text-muted)] truncate">
                             Mots-clés : {intent.keywords.join(', ') || '—'}
                           </div>
                           <div className="text-[11px] text-slate-400">
@@ -830,7 +830,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                             className={`px-2 py-1 rounded text-[11px] font-medium border ${
                               intent.enabled
                                 ? 'border-emerald-500/40 text-emerald-700 dark:text-emerald-300 bg-emerald-500/10'
-                                : 'border-slate-300 dark:border-slate-700 text-slate-500'
+                                : 'border-[color:var(--panel-border-strong)] text-[color:var(--text-muted)]'
                             }`}
                           >
                             {intent.enabled ? 'Actif' : 'Inactif'}
@@ -852,21 +852,21 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                 {/* Add Intent Form */}
                 <form
                   onSubmit={handleAddIntent}
-                  className="lg:col-span-4 p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-3 h-fit"
+                  className="lg:col-span-4 panel !rounded-2xl p-4 bg-[color:var(--panel-bg)] space-y-3 h-fit"
                 >
-                  <h3 className="text-sm font-semibold">Nouvelle intention métier</h3>
+                  <h3 className="text-sm font-bold">Nouvelle intention métier</h3>
                   <input
                     type="text"
                     required
                     value={newIntentName}
                     onChange={(e) => setNewIntentName(e.target.value)}
                     placeholder="Nom (ex. Extraction gabarits réseaux)"
-                    className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs"
+                    className="w-full px-3 py-1.5 rounded-xl border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs"
                   />
                   <select
                     value={newIntentModule}
                     onChange={(e) => setNewIntentModule(e.target.value as NlpTargetModule)}
-                    className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs"
+                    className="w-full px-3 py-1.5 rounded-xl border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs"
                   >
                     {(Object.keys(MODULE_LABELS) as NlpTargetModule[]).map((m) => (
                       <option key={m} value={m}>
@@ -879,20 +879,20 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                     value={newIntentDesc}
                     onChange={(e) => setNewIntentDesc(e.target.value)}
                     placeholder="Description fonctionnelle…"
-                    className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs"
+                    className="w-full px-3 py-1.5 rounded-xl border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs"
                   />
                   <input
                     type="text"
                     value={newIntentKeywords}
                     onChange={(e) => setNewIntentKeywords(e.target.value)}
                     placeholder="Mots-clés (séparés par virgule)"
-                    className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs"
+                    className="w-full px-3 py-1.5 rounded-xl border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs"
                   />
                   <div className="space-y-1">
-                    <div className="text-[11px] font-medium text-slate-500">
+                    <div className="text-[11px] font-medium text-[color:var(--text-muted)]">
                       Briques compatibles (catalogue 29 nœuds) :
                     </div>
-                    <div className="max-h-36 overflow-y-auto cad-scroll border border-slate-200 dark:border-slate-800 rounded p-2 space-y-1">
+                    <div className="max-h-36 overflow-y-auto cad-scroll border border-[color:var(--panel-border)] rounded p-2 space-y-1">
                       {WORKFLOW_NODE_DESCRIPTORS.map((d) => {
                         const checked = newIntentNodes.includes(d.type);
                         return (
@@ -916,7 +916,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                   </div>
                   <button
                     type="submit"
-                    className="w-full py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold"
+                    className="w-full py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:brightness-110 text-white shadow-lg shadow-violet-600/30 text-xs font-semibold"
                   >
                     Ajouter l’intention
                   </button>
@@ -925,14 +925,14 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
 
               {/* Entities Section */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-8 p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-3">
-                  <h3 className="text-sm font-semibold">
+                <div className="lg:col-span-8 panel !rounded-2xl p-4 bg-[color:var(--panel-bg)] space-y-3">
+                  <h3 className="text-sm font-bold">
                     Extracteurs d’Entités ({nlpState.NLPEntities.length})
                   </h3>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                        <tr className="border-b border-[color:var(--panel-border)] text-[color:var(--text-muted)]">
                           <th className="py-2 pr-3">Entité</th>
                           <th className="py-2 pr-3">Type</th>
                           <th className="py-2 pr-3">Motif Regex</th>
@@ -940,15 +940,15 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                           <th className="py-2 w-8" />
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                      <tbody className="divide-y divide-[color:var(--panel-border)]">
                         {nlpState.NLPEntities.map((ent) => (
                           <tr key={ent.id}>
                             <td className="py-2 pr-3 font-mono font-semibold">{ent.name}</td>
-                            <td className="py-2 pr-3 text-slate-500">{ent.valueType}</td>
-                            <td className="py-2 pr-3 font-mono text-[11px] text-blue-600 dark:text-blue-400">
+                            <td className="py-2 pr-3 text-[color:var(--text-muted)]">{ent.valueType}</td>
+                            <td className="py-2 pr-3 font-mono text-[11px] text-violet-600 dark:text-violet-300">
                               {ent.pattern}
                             </td>
-                            <td className="py-2 pr-3 text-slate-500">{ent.description}</td>
+                            <td className="py-2 pr-3 text-[color:var(--text-muted)]">{ent.description}</td>
                             <td className="py-2 text-right">
                               <button
                                 type="button"
@@ -972,21 +972,21 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
 
                 <form
                   onSubmit={handleAddEntity}
-                  className="lg:col-span-4 p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-3 h-fit"
+                  className="lg:col-span-4 panel !rounded-2xl p-4 bg-[color:var(--panel-bg)] space-y-3 h-fit"
                 >
-                  <h3 className="text-sm font-semibold">Ajouter une entité</h3>
+                  <h3 className="text-sm font-bold">Ajouter une entité</h3>
                   <input
                     type="text"
                     required
                     value={newEntityName}
                     onChange={(e) => setNewEntityName(e.target.value)}
                     placeholder="Nom clé (ex. diameterMm)"
-                    className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs font-mono"
+                    className="w-full px-3 py-1.5 rounded-xl border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs font-mono"
                   />
                   <select
                     value={newEntityType}
                     onChange={(e) => setNewEntityType(e.target.value as any)}
-                    className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs"
+                    className="w-full px-3 py-1.5 rounded-xl border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs"
                   >
                     <option value="string">string</option>
                     <option value="number">number</option>
@@ -1000,18 +1000,18 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                     value={newEntityPattern}
                     onChange={(e) => setNewEntityPattern(e.target.value)}
                     placeholder="Regex (ex. DN\s*(\d+))"
-                    className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs font-mono"
+                    className="w-full px-3 py-1.5 rounded-xl border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs font-mono"
                   />
                   <input
                     type="text"
                     value={newEntityDesc}
                     onChange={(e) => setNewEntityDesc(e.target.value)}
                     placeholder="Description métier…"
-                    className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs"
+                    className="w-full px-3 py-1.5 rounded-xl border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs"
                   />
                   <button
                     type="submit"
-                    className="w-full py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold"
+                    className="w-full py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:brightness-110 text-white shadow-lg shadow-violet-600/30 text-xs font-semibold"
                   >
                     Ajouter l’entité
                   </button>
@@ -1024,8 +1024,8 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
           {subTab === 'synonyms_vocab' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Synonyms */}
-              <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-4">
-                <h3 className="text-sm font-semibold">
+              <div className="panel !rounded-2xl p-4 bg-[color:var(--panel-bg)] space-y-4">
+                <h3 className="text-sm font-bold">
                   Synonymes CAO / Civil 3D ({nlpState.NLPSynonyms.length})
                 </h3>
                 <form onSubmit={handleAddSynonym} className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1035,20 +1035,20 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                     value={newSynCanonical}
                     onChange={(e) => setNewSynCanonical(e.target.value)}
                     placeholder="Terme canonique"
-                    className="px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs"
+                    className="px-2.5 py-1.5 rounded border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs"
                   />
                   <input
                     type="text"
                     value={newSynVariants}
                     onChange={(e) => setNewSynVariants(e.target.value)}
                     placeholder="Variantes (virgule)"
-                    className="px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs"
+                    className="px-2.5 py-1.5 rounded border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs"
                   />
                   <div className="flex gap-1.5">
                     <select
                       value={newSynDomain}
                       onChange={(e) => setNewSynDomain(e.target.value as any)}
-                      className="flex-1 px-2 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs"
+                      className="flex-1 px-2 py-1.5 rounded border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs"
                     >
                       <option value="autocad">autocad</option>
                       <option value="civil3d">civil3d</option>
@@ -1059,22 +1059,22 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                     </select>
                     <button
                       type="submit"
-                      className="px-3 py-1.5 rounded bg-blue-600 text-white text-xs font-semibold"
+                      className="px-3 py-1.5 rounded bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-600/30 text-xs font-semibold"
                     >
                       +
                     </button>
                   </div>
                 </form>
 
-                <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                <div className="divide-y divide-[color:var(--panel-border)]">
                   {nlpState.NLPSynonyms.map((syn) => (
                     <div key={syn.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                       <div>
-                        <span className="font-semibold text-slate-900 dark:text-white">
+                        <span className="font-semibold text-[color:var(--text-primary)]">
                           {syn.canonical}
                         </span>{' '}
-                        <span className="text-[11px] text-slate-500">· {syn.domain}</span>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
+                        <span className="text-[11px] text-[color:var(--text-muted)]">· {syn.domain}</span>
+                        <div className="text-[11px] text-[color:var(--text-muted)] mt-0.5">
                           Variantes : {syn.variants.join(', ') || '—'}
                         </div>
                       </div>
@@ -1096,8 +1096,8 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
               </div>
 
               {/* Vocabulary */}
-              <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-4">
-                <h3 className="text-sm font-semibold">
+              <div className="panel !rounded-2xl p-4 bg-[color:var(--panel-bg)] space-y-4">
+                <h3 className="text-sm font-bold">
                   Vocabulaire technique KJL ({nlpState.NLPVocabulary.length})
                 </h3>
                 <form onSubmit={handleAddVocabulary} className="space-y-2">
@@ -1108,14 +1108,14 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                       value={newVocabTerm}
                       onChange={(e) => setNewVocabTerm(e.target.value)}
                       placeholder="Terme technique"
-                      className="px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs"
+                      className="px-2.5 py-1.5 rounded border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs"
                     />
                     <input
                       type="text"
                       value={newVocabCategory}
                       onChange={(e) => setNewVocabCategory(e.target.value)}
                       placeholder="Domaine (ex. AutoCAD API)"
-                      className="px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs"
+                      className="px-2.5 py-1.5 rounded border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs"
                     />
                   </div>
                   <input
@@ -1123,13 +1123,13 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                     value={newVocabDef}
                     onChange={(e) => setNewVocabDef(e.target.value)}
                     placeholder="Définition opérationnelle…"
-                    className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs"
+                    className="w-full px-2.5 py-1.5 rounded border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs"
                   />
                   <div className="flex gap-2">
                     <select
                       value={newVocabNode}
                       onChange={(e) => setNewVocabNode(e.target.value as WorkflowNodeType | '')}
-                      className="flex-1 px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs"
+                      className="flex-1 px-2.5 py-1.5 rounded border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs"
                     >
                       <option value="">Brique associée (optionnel)</option>
                       {WORKFLOW_NODE_DESCRIPTORS.map((d) => (
@@ -1140,22 +1140,22 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                     </select>
                     <button
                       type="submit"
-                      className="px-3 py-1.5 rounded bg-blue-600 text-white text-xs font-semibold"
+                      className="px-3 py-1.5 rounded bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-600/30 text-xs font-semibold"
                     >
                       Ajouter
                     </button>
                   </div>
                 </form>
 
-                <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                <div className="divide-y divide-[color:var(--panel-border)]">
                   {nlpState.NLPVocabulary.map((voc) => (
                     <div key={voc.id} className="py-2.5 flex items-start justify-between gap-2 text-xs">
                       <div>
-                        <span className="font-semibold text-slate-900 dark:text-white">{voc.term}</span>{' '}
-                        <span className="text-[11px] text-slate-500">· {voc.category}</span>
-                        <p className="text-[11px] text-slate-500 mt-0.5">{voc.definition}</p>
+                        <span className="font-semibold text-[color:var(--text-primary)]">{voc.term}</span>{' '}
+                        <span className="text-[11px] text-[color:var(--text-muted)]">· {voc.category}</span>
+                        <p className="text-[11px] text-[color:var(--text-muted)] mt-0.5">{voc.definition}</p>
                         {voc.mappedNodeType && (
-                          <div className="text-[11px] font-mono text-blue-600 dark:text-blue-400 mt-0.5">
+                          <div className="text-[11px] font-mono text-violet-600 dark:text-violet-300 mt-0.5">
                             → {voc.mappedNodeType}
                           </div>
                         )}
@@ -1183,25 +1183,25 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
           {subTab === 'training_feedback' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Pending Feedback Queue (never auto-promoted) */}
-              <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-3">
+              <div className="panel !rounded-2xl p-4 bg-[color:var(--panel-bg)] space-y-3">
                 <div>
-                  <h3 className="text-sm font-semibold">
+                  <h3 className="text-sm font-bold">
                     File de Feedback Utilisateur (`NLPFeedback` · {nlpState.NLPFeedback.length})
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[color:var(--text-muted)]">
                     Séparée des données d’entraînement : chaque correction requiert une promotion explicite.
                   </p>
                 </div>
                 {nlpState.NLPFeedback.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded">
+                  <div className="p-6 text-center text-xs text-slate-400 border border-dashed border-[color:var(--panel-border)] rounded">
                     Aucun feedback enregistré pour le moment. Utilisez le Playground ou l’Assistant Ctrl+K.
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                  <div className="divide-y divide-[color:var(--panel-border)]">
                     {nlpState.NLPFeedback.map((fb) => (
                       <div key={fb.id} className="py-3 space-y-2 text-xs">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="font-medium text-slate-900 dark:text-white">
+                          <div className="font-medium text-[color:var(--text-primary)]">
                             « {fb.utterance} »
                           </div>
                           <span
@@ -1220,14 +1220,14 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                               : 'En attente'}
                           </span>
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[11px] text-[color:var(--text-muted)]">
                           {fb.rating === 'positive' ? 'Positif' : 'Correctif'} · Prédit :{' '}
                           <span className="font-mono">{fb.predictedIntentId}</span>
                           {fb.correctedIntentId && (
                             <>
                               {' '}
                               → Attendu :{' '}
-                              <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
+                              <span className="font-mono font-semibold text-violet-600 dark:text-violet-300">
                                 {fb.correctedIntentId}
                               </span>
                             </>
@@ -1243,7 +1243,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                             <button
                               type="button"
                               onClick={() => handlePromoteFeedback(fb.id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-medium"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white text-[11px] font-medium"
                             >
                               <Check className="w-3 h-3" />
                               Promouvoir vers Training
@@ -1251,7 +1251,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                             <button
                               type="button"
                               onClick={() => handleDismissFeedback(fb.id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-[11px] hover:bg-slate-100 dark:hover:bg-slate-800"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[color:var(--panel-border-strong)] text-[11px] hover:bg-slate-100 dark:hover:bg-slate-800"
                             >
                               <X className="w-3 h-3" />
                               Rejeter
@@ -1265,22 +1265,22 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
               </div>
 
               {/* Validated Training Dataset */}
-              <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-3">
+              <div className="panel !rounded-2xl p-4 bg-[color:var(--panel-bg)] space-y-3">
                 <div>
-                  <h3 className="text-sm font-semibold">
+                  <h3 className="text-sm font-bold">
                     Jeu d’Entraînement Validé (`NLPTrainingExamples` · {nlpState.NLPTrainingExamples.length})
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[color:var(--text-muted)]">
                     Référentiel gouverné utilisé pour le scoring contextuel et les tests de non-régression.
                   </p>
                 </div>
-                <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                <div className="divide-y divide-[color:var(--panel-border)]">
                   {nlpState.NLPTrainingExamples.map((ex) => (
                     <div key={ex.id} className="py-2.5 space-y-1 text-xs">
-                      <div className="font-medium text-slate-900 dark:text-white">
+                      <div className="font-medium text-[color:var(--text-primary)]">
                         {ex.utterance}
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-[11px] text-[color:var(--text-muted)]">
                         Intention : <span className="font-mono">{ex.intentId}</span> · Module :{' '}
                         {MODULE_LABELS[ex.targetModule]} · Validé par {ex.validatedBy}
                       </div>
@@ -1298,24 +1298,24 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
           {subTab === 'evaluation_models' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 tabular-nums">
-                <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F]">
-                  <div className="text-xs text-slate-500">Version active</div>
+                <div className="panel !rounded-2xl p-4 bg-[color:var(--panel-bg)]">
+                  <div className="text-xs text-[color:var(--text-muted)]">Version active</div>
                   <div className="text-xl font-bold mt-1">{nlpState.activeModelVersion}</div>
                 </div>
-                <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F]">
-                  <div className="text-xs text-slate-500">Précision Intentions</div>
+                <div className="panel !rounded-2xl p-4 bg-[color:var(--panel-bg)]">
+                  <div className="text-xs text-[color:var(--text-muted)]">Précision Intentions</div>
                   <div className="text-xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">
                     {latestEval ? `${latestEval.intentAccuracy}%` : '—'}
                   </div>
                 </div>
-                <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F]">
-                  <div className="text-xs text-slate-500">Cas validés</div>
+                <div className="panel !rounded-2xl p-4 bg-[color:var(--panel-bg)]">
+                  <div className="text-xs text-[color:var(--text-muted)]">Cas validés</div>
                   <div className="text-xl font-bold mt-1">
                     {latestEval ? `${latestEval.passedCases}/${latestEval.totalCases}` : '—'}
                   </div>
                 </div>
-                <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F]">
-                  <div className="text-xs text-slate-500">Latence moyenne</div>
+                <div className="panel !rounded-2xl p-4 bg-[color:var(--panel-bg)]">
+                  <div className="text-xs text-[color:var(--text-muted)]">Latence moyenne</div>
                   <div className="text-xl font-bold mt-1">
                     {latestEval ? `${latestEval.avgLatencyMs} ms` : '—'}
                   </div>
@@ -1323,14 +1323,14 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-7 p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-3">
+                <div className="lg:col-span-7 panel !rounded-2xl p-4 bg-[color:var(--panel-bg)] space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold">Dernière Évaluation de Non-Régression</h3>
+                    <h3 className="text-sm font-bold">Dernière Évaluation de Non-Régression</h3>
                     <button
                       type="button"
                       disabled={evaluating}
                       onClick={handleRunEvaluation}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:brightness-110 text-white shadow-lg shadow-violet-600/30 text-xs font-semibold disabled:opacity-50"
                     >
                       <FlaskConical className="w-3.5 h-3.5" />
                       {evaluating ? 'Évaluation…' : 'Lancer une évaluation'}
@@ -1341,7 +1341,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs tabular-nums">
                         <thead>
-                          <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                          <tr className="border-b border-[color:var(--panel-border)] text-[color:var(--text-muted)]">
                             <th className="py-2 pr-3">Cas de test</th>
                             <th className="py-2 pr-3">Attendu</th>
                             <th className="py-2 pr-3">Prédit</th>
@@ -1349,7 +1349,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                             <th className="py-2">Statut</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                        <tbody className="divide-y divide-[color:var(--panel-border)]">
                           {latestEval.cases.map((c) => (
                             <tr key={c.exampleId}>
                               <td className="py-2 pr-3 max-w-xs truncate">{c.utterance}</td>
@@ -1374,53 +1374,53 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                 <div className="lg:col-span-5 space-y-4">
                   <form
                     onSubmit={handlePublishModel}
-                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-3"
+                    className="panel !rounded-2xl p-4 bg-[color:var(--panel-bg)] space-y-3"
                   >
-                    <h3 className="text-sm font-semibold">Publier une nouvelle version modèle</h3>
+                    <h3 className="text-sm font-bold">Publier une nouvelle version modèle</h3>
                     <input
                       type="text"
                       value={publishVersion}
                       onChange={(e) => setPublishVersion(e.target.value)}
                       placeholder={`Ex. v1.${nlpState.NLPModelVersions.length}.0`}
-                      className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs font-mono"
+                      className="w-full px-3 py-1.5 rounded-xl border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs font-mono"
                     />
                     <input
                       type="text"
                       value={publishNotes}
                       onChange={(e) => setPublishNotes(e.target.value)}
                       placeholder="Notes de version (intentions / synonymes mis à jour)…"
-                      className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-xs"
+                      className="w-full px-3 py-1.5 rounded-xl border border-[color:var(--panel-border-strong)] bg-[color:var(--field-bg)] text-xs"
                     />
                     <button
                       type="submit"
                       disabled={publishing}
-                      className="w-full py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold disabled:opacity-50"
+                      className="w-full py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white text-xs font-semibold disabled:opacity-50"
                     >
                       {publishing ? 'Publication…' : 'Promouvoir la version'}
                     </button>
                   </form>
 
-                  <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-3">
-                    <h3 className="text-sm font-semibold">
+                  <div className="panel !rounded-2xl p-4 bg-[color:var(--panel-bg)] space-y-3">
+                    <h3 className="text-sm font-bold">
                       Versions enregistrées (`NLPModelVersions`)
                     </h3>
-                    <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                    <div className="divide-y divide-[color:var(--panel-border)]">
                       {nlpState.NLPModelVersions.map((ver) => (
                         <div key={ver.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                           <div>
                             <div className="font-semibold">
                               {ver.version}{' '}
-                              <span className="text-[11px] font-normal text-slate-500">
+                              <span className="text-[11px] font-normal text-[color:var(--text-muted)]">
                                 · {ver.status === 'active' ? 'Active' : 'Archivée'}
                               </span>
                             </div>
-                            <div className="text-[11px] text-slate-500">{ver.notes}</div>
+                            <div className="text-[11px] text-[color:var(--text-muted)]">{ver.notes}</div>
                           </div>
                           {ver.status !== 'active' && (
                             <button
                               type="button"
                               onClick={() => handleRollback(ver.id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-[11px] hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[color:var(--panel-border-strong)] text-[11px] hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
                             >
                               <RotateCcw className="w-3 h-3" />
                               Rollback
@@ -1438,8 +1438,8 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
           {/* 6. HISTORY & SETTINGS */}
           {subTab === 'history_settings' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-5 p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-4 h-fit">
-                <h3 className="text-sm font-semibold">Gouvernance & Apprentissage Contrôlé</h3>
+              <div className="lg:col-span-5 panel !rounded-2xl p-4 bg-[color:var(--panel-bg)] space-y-4 h-fit">
+                <h3 className="text-sm font-bold">Gouvernance & Apprentissage Contrôlé</h3>
 
                 {(
                   [
@@ -1462,7 +1462,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                   ] as const
                 ).map(([key, label]) => (
                   <label key={key} className="flex items-start justify-between gap-3 text-xs cursor-pointer">
-                    <span className="text-slate-700 dark:text-slate-300">{label}</span>
+                    <span className="text-[color:var(--text-secondary)]">{label}</span>
                     <input
                       type="checkbox"
                       checked={nlpState.settings[key]}
@@ -1472,7 +1472,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                   </label>
                 ))}
 
-                <div className="space-y-1 pt-2 border-t border-slate-200 dark:border-slate-800 text-xs">
+                <div className="space-y-1 pt-2 border-t border-[color:var(--panel-border)] text-xs">
                   <div className="flex justify-between tabular-nums">
                     <span>Seuil minimal de confiance</span>
                     <strong>{Math.round(nlpState.settings.minConfidenceThreshold * 100)}%</strong>
@@ -1491,24 +1491,24 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                 </div>
               </div>
 
-              <div className="lg:col-span-7 p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161F] space-y-3">
+              <div className="lg:col-span-7 panel !rounded-2xl p-4 bg-[color:var(--panel-bg)] space-y-3">
                 <div className="flex items-center gap-2">
                   <History className="w-4 h-4 text-slate-400" />
-                  <h3 className="text-sm font-semibold">
+                  <h3 className="text-sm font-bold">
                     Journal d’Audit NLP (`NLPLearningHistory` · {nlpState.NLPLearningHistory.length})
                   </h3>
                 </div>
                 <div className="overflow-x-auto max-h-[460px] overflow-y-auto cad-scroll">
                   <table className="w-full text-left text-xs tabular-nums">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                      <tr className="border-b border-[color:var(--panel-border)] text-[color:var(--text-muted)]">
                         <th className="py-2 pr-3">Horodatage</th>
                         <th className="py-2 pr-3">Action</th>
                         <th className="py-2 pr-3">Version</th>
                         <th className="py-2">Résumé</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                    <tbody className="divide-y divide-[color:var(--panel-border)]">
                       {nlpState.NLPLearningHistory.map((h) => (
                         <tr key={h.id}>
                           <td className="py-2 pr-3 text-slate-400 whitespace-nowrap">
@@ -1516,7 +1516,7 @@ export const NlpStudioView: React.FC<NlpStudioViewProps> = ({
                           </td>
                           <td className="py-2 pr-3 font-mono text-[11px]">{h.action}</td>
                           <td className="py-2 pr-3 font-mono text-[11px]">{h.modelVersion}</td>
-                          <td className="py-2 text-slate-700 dark:text-slate-300">{h.summary}</td>
+                          <td className="py-2 text-[color:var(--text-secondary)]">{h.summary}</td>
                         </tr>
                       ))}
                     </tbody>

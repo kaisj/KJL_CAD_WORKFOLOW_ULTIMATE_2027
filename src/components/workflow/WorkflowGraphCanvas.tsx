@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   AlertCircle,
+  Boxes,
   CheckCircle2,
   Clock,
   Copy,
@@ -90,8 +92,12 @@ function buildWirePath(
     const midY = (sy + ty) / 2;
     return `M ${sx} ${sy} L ${sx + offset} ${sy} L ${sx + offset} ${midY} L ${tx - offset} ${midY} L ${tx - offset} ${ty} L ${tx} ${ty}`;
   }
-  const dx = Math.max(52, Math.abs(tx - sx) * 0.45);
-  return `M ${sx} ${sy} C ${sx + dx} ${sy}, ${tx - dx} ${ty}, ${tx} ${ty}`;
+  // Smooth spline: cubic Bezier with long horizontal handles and a gentle
+  // vertical bow so wires read as flowing curves instead of near-straight lines.
+  const dist = Math.hypot(tx - sx, ty - sy) || 1;
+  const dx = Math.max(90, dist * 0.5);
+  const bow = Math.min(42, dist * 0.14) * (tx >= sx ? 1 : -1);
+  return `M ${sx} ${sy} C ${sx + dx} ${sy + bow * 0.4}, ${tx - dx} ${ty - bow * 0.4}, ${tx} ${ty}`;
 }
 
 function summarizeNodeConfig(node: WorkflowNode): string {
@@ -458,8 +464,8 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
               : edge.sourcePort === 'false'
               ? '#F59E0B'
               : isEdgeActive
-              ? '#3B82F6'
-              : '#64748B';
+              ? '#818CF8'
+              : '#5B6B8C';
 
             const midX = (sPos.x + tPos.x) / 2;
             const midY = (sPos.y + tPos.y) / 2;
@@ -472,6 +478,7 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
                   fill="none"
                   stroke={strokeColor}
                   strokeWidth={isSelected ? 3 : 2}
+                  strokeLinecap="round"
                   className={isRunning && isEdgeActive ? 'wire-animated' : ''}
                   opacity={srcState?.status === 'skipped' ? 0.35 : 0.9}
                 />
@@ -509,7 +516,7 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
               <path
                 d={d}
                 fill="none"
-                stroke="#3B82F6"
+                stroke="#818CF8"
                 strokeWidth={2.5}
                 strokeDasharray="5 5"
               />
@@ -528,14 +535,16 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
 
           const statusBorderClass =
             status === 'running'
-              ? 'border-blue-500 ring-2 ring-blue-500/30'
+              ? 'border-indigo-400/80 node-glow-running'
               : status === 'waiting_confirm'
-              ? 'border-amber-500 ring-2 ring-amber-500/30'
+              ? 'border-amber-400/80 node-glow-waiting'
               : status === 'error'
-              ? 'border-red-500 ring-2 ring-red-500/25'
+              ? 'border-red-400/80 node-glow-error'
+              : status === 'success'
+              ? 'border-emerald-400/60 node-glow-success'
               : isSelected
-              ? 'border-blue-500 ring-2 ring-blue-500/20'
-              : 'border-slate-300 dark:border-slate-700/90 hover:border-slate-400 dark:hover:border-slate-500';
+              ? 'border-violet-400/80 shadow-[0_0_0_3px_rgba(139,92,246,0.18),0_10px_30px_-12px_rgba(139,92,246,0.45)]'
+              : 'border-[color:var(--panel-border-strong)] hover:border-violet-400/60';
 
           return (
             <div
@@ -569,20 +578,24 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
                   origY: node.y,
                 });
               }}
-              className={`pointer-events-auto absolute rounded-lg border bg-white dark:bg-[#151B24] shadow-md transition-shadow ${statusBorderClass} ${
-                node.disabled || status === 'skipped' ? 'opacity-55' : ''
+              className={`pointer-events-auto absolute rounded-xl border backdrop-blur-md transition-all duration-200 ${
+                status === 'running' || status === 'waiting_confirm' || status === 'error' || status === 'success'
+                  ? 'bg-[color:var(--panel-bg-solid)]'
+                  : 'bg-[color:var(--panel-bg)]'
+              } shadow-xl ${statusBorderClass} ${
+                node.disabled || status === 'skipped' ? 'opacity-55 saturate-50' : ''
               }`}
             >
               {/* Category Header Strip */}
               <div
-                className={`flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-t-[7px] border-b border-slate-200 dark:border-slate-800 ${catMeta.headerBgClass}`}
+                className={`flex items-center justify-between gap-1.5 px-3 py-2 rounded-t-[11px] border-b border-white/10 dark:border-white/5 ${catMeta.headerBgClass}`}
               >
                 <div className="min-w-0 flex items-center gap-1.5">
                   <span
-                    className="w-2 h-2 rounded-xs shrink-0"
-                    style={{ backgroundColor: catMeta.accentHex }}
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ backgroundColor: catMeta.accentHex, boxShadow: `0 0 8px ${catMeta.accentHex}` }}
                   />
-                  <span className="text-xs font-semibold truncate">{node.label}</span>
+                  <span className="text-xs font-bold truncate tracking-tight">{node.label}</span>
                 </div>
 
                 <div
@@ -593,7 +606,7 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
                     type="button"
                     onClick={() => onToggleDisableNode(node.id)}
                     title={node.disabled ? 'Activer le nœud' : 'Désactiver (bypass)'}
-                    className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
+                    className={`p-1 rounded-md transition-colors ${node.disabled ? 'text-amber-500 bg-amber-500/15' : 'hover:bg-black/10 dark:hover:bg-white/10'}`}
                   >
                     {node.disabled ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                   </button>
@@ -601,7 +614,7 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
                     type="button"
                     onClick={() => onDuplicateNode(node.id)}
                     title="Dupliquer"
-                    className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
+                    className="p-1 rounded-md hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
                   >
                     <Copy className="w-3 h-3" />
                   </button>
@@ -609,7 +622,7 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
                     type="button"
                     onClick={() => onDeleteNode(node.id)}
                     title="Supprimer"
-                    className="p-1 rounded hover:bg-red-500/20 hover:text-red-500"
+                    className="p-1 rounded-md hover:bg-red-500/20 hover:text-red-500 transition-colors"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -621,9 +634,9 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
                 <div
                   data-port-in={node.id}
                   title={`Entrée : ${desc.inputLabel || 'Flux'}`}
-                  className="absolute -left-2.5 top-[44px] w-5 h-5 flex items-center justify-center cursor-crosshair group"
+                  className="absolute -left-3 top-[44px] w-6 h-6 flex items-center justify-center cursor-crosshair group"
                 >
-                  <span className="w-3 h-3 rounded-full border-2 border-slate-400 dark:border-slate-500 bg-white dark:bg-[#0B0F14] group-hover:border-blue-500 group-hover:scale-125 transition-transform" />
+                  <span className="w-3.5 h-3.5 rounded-full border-2 border-slate-400 dark:border-slate-500 bg-[color:var(--panel-bg-solid)] shadow-md group-hover:border-violet-500 group-hover:scale-125 group-hover:shadow-[0_0_10px_rgba(139,92,246,0.6)] transition-all" />
                 </div>
               )}
 
@@ -635,7 +648,7 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
                     ? 'border-emerald-500'
                     : outSpec.id === 'false'
                     ? 'border-amber-500'
-                    : 'border-blue-500';
+                    : 'border-indigo-500';
                 return (
                   <div
                     key={outSpec.id}
@@ -668,12 +681,12 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
                         });
                       }}
                       title={`Chaîner une étape depuis « ${outSpec.label} »`}
-                      className="opacity-0 group-hover:opacity-100 mr-1.5 w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center shadow hover:bg-blue-500 transition-opacity z-10"
+                      className="opacity-0 group-hover:opacity-100 mr-1.5 w-5 h-5 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-violet-600/50 hover:scale-110 transition-all z-10"
                     >
                       <Plus className="w-3 h-3" />
                     </button>
                     <span
-                      className={`w-3 h-3 rounded-full border-2 ${portColor} bg-white dark:bg-[#0B0F14] group-hover:scale-125 transition-transform shrink-0`}
+                      className={`w-3.5 h-3.5 rounded-full border-2 ${portColor} bg-[color:var(--panel-bg-solid)] shadow-md group-hover:scale-125 group-hover:shadow-[0_0_10px_currentColor] transition-all shrink-0`}
                     />
                   </div>
                 );
@@ -681,50 +694,54 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
 
               {/* Node Body */}
               <div className="px-3 py-2.5 space-y-2 text-xs">
-                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                  <span>{desc.studioTag}</span>
+                <div className="flex items-center justify-between text-[11px] text-[color:var(--text-muted)]">
+                  <span className="font-mono">{desc.studioTag}</span>
                   {desc.outputs.length > 1 && (
-                    <span className="font-mono text-[10px]">
+                    <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                       Oui / Non
                     </span>
                   )}
                 </div>
 
-                <div className="font-mono text-[11px] text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-[#0D1117] px-2 py-1.5 rounded border border-slate-200/80 dark:border-slate-800 truncate">
+                <div className="font-mono text-[11px] text-[color:var(--text-secondary)] bg-[color:var(--field-bg)] px-2 py-1.5 rounded-lg border border-[color:var(--panel-border)] truncate">
                   {summarizeNodeConfig(node)}
                 </div>
 
                 {/* Live Execution Status Row */}
                 <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] tabular-nums">
                   {status === 'idle' && (
-                    <span className="text-slate-400 dark:text-slate-500">Prêt</span>
+                    <span className="inline-flex items-center gap-1.5 text-[color:var(--text-muted)]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-slate-400" /> Prêt
+                    </span>
                   )}
                   {status === 'queued' && (
-                    <span className="inline-flex items-center gap-1 text-slate-500">
+                    <span className="inline-flex items-center gap-1.5 text-slate-400 dark:text-slate-500">
                       <Clock className="w-3 h-3" /> En file
                     </span>
                   )}
                   {status === 'running' && (
-                    <span className="inline-flex items-center gap-1 text-blue-500 font-medium">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/40 text-indigo-600 dark:text-indigo-300 font-bold">
                       <Clock className="w-3 h-3 animate-spin" /> Exécution…
                     </span>
                   )}
                   {status === 'waiting_confirm' && (
-                    <span className="inline-flex items-center gap-1 text-amber-500 font-semibold">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-300 font-bold">
                       <PauseCircle className="w-3.5 h-3.5" /> Validation requise
                     </span>
                   )}
                   {status === 'success' && (
-                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-300 font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Succès · {runState.processedCount ?? 0} · {runState.durationMs ?? 0} ms
                     </span>
                   )}
                   {status === 'skipped' && (
-                    <span className="text-slate-400 dark:text-slate-500">Ignoré</span>
+                    <span className="inline-flex items-center gap-1.5 text-[color:var(--text-muted)]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-slate-500" /> Ignoré
+                    </span>
                   )}
                   {status === 'error' && (
-                    <span className="inline-flex items-center gap-1 text-red-500 font-medium truncate">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-500/15 border border-red-500/40 text-red-600 dark:text-red-300 font-bold truncate">
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">{runState.error || 'Erreur'}</span>
                     </span>
@@ -738,7 +755,7 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
                         e.stopPropagation();
                         setExpandedWatchNodes((prev) => ({ ...prev, [node.id]: !prev[node.id] }));
                       }}
-                      className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline shrink-0"
+                      className="px-2 py-0.5 rounded-full border border-indigo-500/40 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 font-bold hover:bg-indigo-500/20 transition-colors shrink-0"
                     >
                       {isWatchExpanded ? 'Masquer' : 'Watch'}
                     </button>
@@ -749,7 +766,7 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
                 {isWatchExpanded && runState?.output && (
                   <div
                     onMouseDown={(e) => e.stopPropagation()}
-                    className="mt-1 p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] font-mono text-[10px] text-slate-700 dark:text-slate-300 space-y-1 max-h-28 overflow-y-auto cad-scroll"
+                    className="mt-1 p-2.5 rounded-lg border border-indigo-500/30 bg-slate-950/90 font-mono text-[10px] text-slate-300 space-y-1 max-h-28 overflow-y-auto cad-scroll"
                   >
                     <div>
                       Handles: {runState.output.handles.slice(0, 6).join(', ') || 'Aucun'}
@@ -774,20 +791,20 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
             onMouseDown={(e) => e.stopPropagation()}
             onWheel={(e) => e.stopPropagation()}
             style={{ left: quickChainMenu.x, top: quickChainMenu.y }}
-            className="pointer-events-auto absolute z-50 w-72 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] shadow-2xl overflow-hidden"
+            className="pointer-events-auto absolute z-50 w-72 panel !rounded-2xl !bg-[color:var(--panel-bg-solid)] overflow-hidden anim-pop shadow-2xl"
           >
-            <div className="p-2 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
-              <Search className="w-3.5 h-3.5 text-slate-400" />
+            <div className="p-2.5 border-b border-[color:var(--panel-border)] flex items-center gap-2">
+              <Search className="w-3.5 h-3.5 text-[color:var(--text-muted)]" />
               <input
                 type="text"
                 autoFocus
                 value={quickChainSearch}
                 onChange={(e) => setQuickChainSearch(e.target.value)}
                 placeholder="Chaîner une brique…"
-                className="w-full text-xs bg-transparent text-slate-900 dark:text-slate-100 focus:outline-none"
+                className="w-full text-xs bg-transparent text-[color:var(--text-primary)] focus:outline-none"
               />
             </div>
-            <div className="max-h-64 overflow-y-auto cad-scroll p-1">
+            <div className="max-h-64 overflow-y-auto cad-scroll p-1.5">
               {quickChainItems.map((item) => (
                 <button
                   key={item.type}
@@ -796,13 +813,13 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
                     onQuickChainNode(quickChainMenu.sourceId, quickChainMenu.sourcePort, item.type);
                     setQuickChainMenu(null);
                   }}
-                  className="w-full text-left px-2.5 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between gap-2"
+                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[color:var(--field-bg)] flex items-center justify-between gap-2 transition-colors"
                 >
                   <div className="min-w-0">
-                    <div className="text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
+                    <div className="text-xs font-semibold text-[color:var(--text-primary)] truncate">
                       {item.label}
                     </div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                    <div className="text-[10px] text-[color:var(--text-muted)] truncate">
                       {item.studioTag} · {item.shortDesc}
                     </div>
                   </div>
@@ -816,47 +833,58 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
       {/* Empty Canvas Prompt */}
       {workflow.nodes.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="max-w-md text-center p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#151B24]/90 backdrop-blur-xs">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-md text-center p-8 rounded-3xl border border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl shadow-2xl"
+          >
+            <div className="mx-auto mb-4 w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 grid place-items-center text-white shadow-xl shadow-violet-600/40 anim-float">
+              <Boxes className="w-7 h-7" />
+            </div>
+            <h3 className="text-base font-bold text-[color:var(--text-primary)]">
               Canevas vierge prêt pour vos briques
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            <p className="text-xs text-[color:var(--text-muted)] mt-2 leading-relaxed">
               Glissez ou cliquez sur une brique dans le catalogue de gauche, chargez un modèle de pipeline, ou utilisez l’outil NLP intégré pour amorcer un graphe.
             </p>
-          </div>
+          </motion.div>
         </div>
       )}
 
       {/* Floating Bottom-Left Canvas Controls */}
-      <div
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3, duration: 0.4 }}
         onMouseDown={(e) => e.stopPropagation()}
-        className="absolute bottom-4 left-4 flex flex-wrap items-center gap-1 p-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-[#161B22]/95 shadow-lg backdrop-blur-xs"
+        className="absolute bottom-4 left-4 flex flex-wrap items-center gap-1 p-1.5 rounded-2xl border border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl shadow-2xl"
       >
         <button
           type="button"
           onClick={() => setZoom((z) => Math.max(0.3, Number((z - 0.1).toFixed(2))))}
           title="Dézoomer"
-          className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
+          className="p-1.5 rounded-lg hover:bg-[color:var(--field-bg)] text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)] transition-colors"
         >
           <ZoomOut className="w-3.5 h-3.5" />
         </button>
-        <span className="px-1.5 text-[11px] font-mono tabular-nums text-slate-700 dark:text-slate-300">
+        <span className="px-1.5 text-[11px] font-mono tabular-nums text-[color:var(--text-primary)]">
           {Math.round(zoom * 100)}%
         </span>
         <button
           type="button"
           onClick={() => setZoom((z) => Math.min(2, Number((z + 0.1).toFixed(2))))}
           title="Zoomer"
-          className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
+          className="p-1.5 rounded-lg hover:bg-[color:var(--field-bg)] text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)] transition-colors"
         >
           <ZoomIn className="w-3.5 h-3.5" />
         </button>
-        <div className="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-0.5" />
+        <div className="w-px h-4 bg-[color:var(--panel-border)] mx-0.5" />
         <button
           type="button"
           onClick={handleFitView}
           title="Ajuster la vue à tout le graphe"
-          className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)] hover:bg-[color:var(--field-bg)] transition-colors whitespace-nowrap shrink-0"
         >
           <Maximize2 className="w-3 h-3" />
           Ajuster
@@ -870,7 +898,7 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
               ? `Centrer sur la sélection (${effectiveSelectedNodes.length} brique${effectiveSelectedNodes.length > 1 ? 's' : ''}) — Maj+Clic pour multi-sélection`
               : 'Sélectionnez une ou plusieurs briques pour centrer la vue'
           }
-          className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)] hover:bg-[color:var(--field-bg)] disabled:opacity-35 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0"
         >
           <LocateFixed className="w-3 h-3" />
           Centrer sélection
@@ -879,7 +907,7 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
           type="button"
           onClick={onAutoLayout}
           title="Organiser automatiquement les nœuds"
-          className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)] hover:bg-[color:var(--field-bg)] transition-colors"
         >
           <LayoutGrid className="w-3 h-3" />
           Organiser
@@ -888,7 +916,7 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
           type="button"
           onClick={onToggleRoutingMode}
           title="Basculer style des fils (Courbe / Orthogonal)"
-          className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)] hover:bg-[color:var(--field-bg)] transition-colors"
         >
           <GitBranch className="w-3 h-3" />
           {routingMode === 'bezier' ? 'Courbe' : 'Ortho'}
@@ -897,21 +925,21 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
           type="button"
           onClick={() => setSnapToGrid((s) => !s)}
           title="Grille magnétique 20px"
-          className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-colors ${
+          className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
             snapToGrid
-              ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
-              : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'
+              ? 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30'
+              : 'text-[color:var(--text-muted)] hover:bg-[color:var(--field-bg)]'
           }`}
         >
           <Grid className="w-3 h-3" />
           Grille
         </button>
-      </div>
+      </motion.div>
 
       {/* Bottom-Right Interactive Mini-Map */}
       <div
         onMouseDown={(e) => e.stopPropagation()}
-        className="hidden md:block absolute bottom-4 right-4 w-44 h-28 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-[#121720]/90 shadow-lg overflow-hidden p-1.5"
+        className="hidden md:block absolute bottom-4 right-4 w-44 h-28 panel !rounded-2xl overflow-hidden p-1.5"
       >
         <svg
           viewBox={`${miniMapBounds.minX} ${miniMapBounds.minY} ${miniMapBounds.width} ${miniMapBounds.height}`}
@@ -928,7 +956,7 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
                 y1={s.y + 45}
                 x2={t.x + NODE_WIDTH / 2}
                 y2={t.y + 45}
-                stroke="#64748B"
+                stroke="#818CF8"
                 strokeWidth={14}
                 opacity={0.45}
               />
