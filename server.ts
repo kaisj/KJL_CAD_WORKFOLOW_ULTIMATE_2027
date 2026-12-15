@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { execFile, spawn } from 'child_process';
 import express, { type Request, type Response } from 'express';
 import fs from 'fs';
 import os from 'os';
@@ -795,6 +796,222 @@ async function startServer() {
         errorCode: isAbort ? 'BRIDGE_TIMEOUT' : 'ECONNREFUSED',
         stackTrace: err?.stack || String(err),
       });
+    }
+  });
+
+
+  // =========================================================================
+  // AUTOCAD VERSION DETECTION & LAUNCHER (ported from KJL Pro Tools 2026)
+  // =========================================================================
+  function execText(file: string, args: string[], timeoutMs = 8000): Promise<string> {
+    return new Promise((resolve, reject) => {
+      execFile(file, args, { timeout: timeoutMs, windowsHide: true }, (err, stdout, stderr) => {
+        if (err) reject(err);
+        else resolve(String(stdout || ''));
+      });
+    });
+  }
+
+  function stableId(exePath: string): string {
+    let h = 0;
+    for (let i = 0; i < exePath.length; i++) h = (h * 31 + exePath.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+
+  async function runningAcadExePaths(): Promise<Set<string>> {
+    const running = new Set<string>();
+    if (process.platform !== 'win32') return running;
+    try {
+      const out = await execText(
+        'powershell',
+        [
+          '-NoProfile', '-Command',
+          "Get-Process acad,acadlt -ErrorAction SilentlyContinue | ForEach-Object { $_.Path }",
+        ],
+        6000
+      );
+      for (const line of out.split(/\r?\n/)) {
+        const p = line.trim();
+        if (p) running.add(p.toLowerCase());
+      }
+    } catch { /* ignore */ }
+    return running;
+  }
+
+  async function discoverAutocadInstallations(): Promise<any[]> {
+    const found = new Map<string, any>();
+    const addExe = (exePath: string, installDir: string, source: string) => {
+      const norm = path.normalize(exePath);
+      if (!fs.existsSync(norm)) return;
+      const key = norm.toLowerCase();
+      if (found.has(key)) return;
+      const dirName = path.basename(installDir);
+      const yearMatch = dirName.match(/20\d{2}/);
+      const isLT = /\blt\b/i.test(dirName) || /acadlt\.exe$/i.test(norm);
+      found.set(key, {
+        id: stableId(norm),
+        name: dirName.replace(/^Autodesk\s*/i, '').trim() || dirName,
+        year: yearMatch ? Number(yearMatch[0]) : null,
+        exePath: norm,
+        installDir,
+        isLT,
+        isRunning: false,
+        source,
+      });
+    };
+
+    // 1) Registry: HKLM\SOFTWARE\Autodesk\AutoCAD*
+    if (process.platform === 'win32') {
+      for (const regKey of [
+        'HKLM\\SOFTWARE\\Autodesk\\AutoCAD',
+        'HKLM\\SOFTWARE\\Autodesk\\AutoCAD LT',
+      ]) {
+        try {
+          const out = await execText('reg', ['query', regKey, '/s', '/v', 'AcadLocation'], 8000);
+          for (const line of out.split(/\r?\n/)) {
+            const m = line.match(/AcadLocation\s+REG_(?:EXPAND_)?SZ\s+(.+)/i);
+            if (m) {
+              const dir = m[1].trim().replace(/^"|"$/g, '');
+              for (const exe of ['acad.exe', 'acadlt.exe']) {
+                const exePath = path.join(dir, exe);
+                if (fs.existsSync(exePath)) addExe(exePath, dir, 'registry');
+              }
+            }
+          }
+        } catch { /* key absent */ }
+      }
+    }
+
+    // 2) Filesystem scan under Autodesk folders
+    const roots = [
+      process.env.ProgramFiles,
+      process.env.ProgramW6432,
+      process.env['ProgramFiles(x86)'],
+      process.env.SystemDrive ? `${process.env.SystemDrive}\\Autodesk` : null,
+    ].filter((r): r is string => Boolean(r));
+    for (const root of roots) {
+      const acadRoot = root.toLowerCase().endsWith('autodesk') ? root : path.join(root, 'Autodesk');
+      try {
+        if (!fs.existsSync(acadRoot)) continue;
+        for (const entry of fs.readdirSync(acadRoot, { withFileTypes: true })) {
+          if (!entry.isDirectory()) continue;
+          if (!/autocad|civil|architecture|mep|plant\s*3d/i.test(entry.name)) continue;
+          const dir = path.join(acadRoot, entry.name);
+          for (const exe of ['acad.exe', 'acadlt.exe']) {
+            const exePath = path.join(dir, exe);
+            if (fs.existsSync(exePath)) addExe(exePath, dir, 'filesystem');
+          }
+        }
+      } catch { /* ignore */ }
+    }
+
+    // 3) Running flag
+    const running = await runningAcadExePaths();
+    for (const v of found.values()) {
+      v.isRunning = running.has(String(v.exePath).toLowerCase());
+    }
+    return Array.from(found.values()).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  }
+
+  async function bridgeInstancesSnapshot(): Promise<any[]> {
+    try {
+      const ports = Array.from({ length: BRIDGE_PORT_MAX - BRIDGE_PORT_MIN + 1 }, (_, i) => BRIDGE_PORT_MIN + i);
+      const snaps = await Promise.all(
+        ports.map(async (port) => {
+          try {
+            const controller = new AbortController();
+            const t = setTimeout(() => controller.abort(), 500);
+            const headers: Record<string, string> = {};
+            const token = readBridgeToken(port);
+            if (token) headers['X-KJL-Token'] = token;
+            const resp = await fetch(`http://127.0.0.1:${port}/cad/state`, { headers, signal: controller.signal });
+            clearTimeout(t);
+            if (!resp.ok) return null;
+            const snap: any = await resp.json().catch(() => null);
+            return snap && snap.connected !== false ? { ...snap, baseUrl: `http://127.0.0.1:${port}` } : null;
+          } catch { return null; }
+        })
+      );
+      return snaps.filter(Boolean);
+    } catch { return []; }
+  }
+
+  app.get('/api/autocad/versions', async (_req: Request, res: Response) => {
+    try {
+      const versions = await discoverAutocadInstallations();
+      const instances = await bridgeInstancesSnapshot();
+      const runningExes = new Set(instances.map((i) => String(i.exe_path || '').toLowerCase()).filter(Boolean));
+      for (const v of versions) {
+        v.bridgeConnected = runningExes.has(String(v.exePath).toLowerCase());
+      }
+      return res.json({ success: true, platform: process.platform, versions });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: err?.message || 'Detection impossible.' });
+    }
+  });
+
+  app.post('/api/launch_autocad', async (req: Request, res: Response) => {
+    if (process.platform !== 'win32') {
+      return res.status(400).json({ success: false, error: 'Lancement AutoCAD disponible uniquement sous Windows.' });
+    }
+    const versionId = String(req.body?.versionId || req.body?.id || '').trim();
+    if (!versionId) return res.status(400).json({ success: false, error: 'versionId requis.' });
+
+    const versions = await discoverAutocadInstallations();
+    const target = versions.find((v) => v.id === versionId);
+    if (!target) return res.status(404).json({ success: false, error: 'Version AutoCAD introuvable.' });
+
+    const exePath = String(target.exePath);
+    const baseName = path.basename(exePath).toLowerCase();
+    if (!['acad.exe', 'acadlt.exe'].includes(baseName)) {
+      return res.status(403).json({ success: false, error: 'Executable non autorise.' });
+    }
+    if (!fs.existsSync(exePath)) {
+      return res.status(404).json({ success: false, error: 'Executable introuvable.' });
+    }
+    const normExe = exePath.toLowerCase();
+
+    // Case 1: bridge already connected on this exe -> focus via plugin /cad/focus_window
+    const instances = await bridgeInstancesSnapshot();
+    const matched = instances.find((i) => String(i.exe_path || '').toLowerCase() === normExe);
+    if (matched?.baseUrl) {
+      try {
+        await fetch(`${matched.baseUrl}/cad/focus_window`, {
+          method: 'POST',
+          headers: bridgeHeaders(matched.baseUrl),
+          body: JSON.stringify({ maximize: false }),
+        });
+      } catch { /* ignore */ }
+      pushBridgeTerminalLog('INFO', 'Launcher', `Basculement vers session active : ${target.name} (port ${matched.port})`);
+      return res.json({ success: true, action: 'focused', bridgeConnected: true, switchedInstance: matched, version: target });
+    }
+
+    // Case 2: process running without bridge -> OS focus
+    try {
+      const psScript =
+        `Add-Type -Name U32 -Namespace W -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr h);'; ` +
+        `$p = Get-Process acad,acadlt -ErrorAction SilentlyContinue | Where-Object { $_.Path -ieq '${exePath.replace(/'/g, "''")}' } | Select-Object -First 1; ` +
+        `if ($p -and $p.MainWindowHandle -ne 0) { [W.U32]::SetForegroundWindow($p.MainWindowHandle) | Out-Null; 'FOCUSED' } else { 'NOTFOUND' }`;
+      const out = await execText('powershell', ['-NoProfile', '-Command', psScript], 8000).catch(() => '');
+      if (out.includes('FOCUSED')) {
+        pushBridgeTerminalLog('INFO', 'Launcher', `AutoCAD deja ouvert mis au premier plan : ${target.name}`);
+        return res.json({ success: true, action: 'focused', bridgeConnected: false, version: target });
+      }
+    } catch { /* fallthrough to launch */ }
+
+    // Case 3: launch new process detached
+    try {
+      const child = spawn(exePath, [], {
+        cwd: target.installDir || path.dirname(exePath),
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: false,
+      });
+      child.unref();
+      pushBridgeTerminalLog('INFO', 'Launcher', `Lancement de ${target.name} (PID ${child.pid})`);
+      return res.json({ success: true, action: 'launched', pid: child.pid, version: target });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: `Impossible de demarrer ${target.name} : ${err?.message || err}` });
     }
   });
 

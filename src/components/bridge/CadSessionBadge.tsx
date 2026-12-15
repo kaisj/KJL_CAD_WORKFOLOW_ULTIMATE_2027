@@ -126,26 +126,26 @@ export const CadSessionBadge = () => {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="hidden sm:flex items-center gap-2.5 pl-2.5 pr-3 py-1.5 rounded-xl border border-[color:var(--panel-border)] bg-[color:var(--field-bg)] hover:border-violet-500/50 transition-colors max-w-[240px]"
+        className="hidden sm:flex items-center gap-2 pl-2.5 pr-2.5 py-1.5 rounded-xl border border-[color:var(--panel-border)] bg-[color:var(--field-bg)] hover:border-violet-500/50 transition-colors max-w-[230px] overflow-hidden"
         title={active?.document_path || 'Aucun document AutoCAD'}
       >
         <span className="grid place-items-center w-7 h-7 rounded-lg bg-violet-500/10 text-violet-500 shrink-0">
           <FileText className="w-4 h-4" />
         </span>
-        <span className="flex flex-col items-start min-w-0">
+        <span className="flex flex-col items-start min-w-0 flex-1">
           <span className="text-[9px] font-bold uppercase tracking-widest text-[color:var(--text-muted)] leading-none">
             {connected ? 'Document actif' : 'Sessions AutoCAD'}
           </span>
-          <span className="text-xs font-semibold text-[color:var(--text-primary)] truncate max-w-[160px]">
+          <span className="text-xs font-semibold text-[color:var(--text-primary)] truncate max-w-full">
             {hasDocument ? active?.active_document : connected ? 'Aucun dessin ouvert' : 'Bridge hors ligne'}
           </span>
         </span>
         {instances.length > 1 && (
-          <span className="text-[9px] font-mono font-bold px-1 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/25">
-            {instances.length} sessions
+          <span className="shrink-0 px-1 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 text-[9px] font-mono font-bold border border-cyan-500/25">
+            {instances.length}
           </span>
         )}
-        <ChevronDown className={`w-3.5 h-3.5 text-[color:var(--text-muted)] transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-3.5 h-3.5 shrink-0 text-[color:var(--text-muted)] transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {/* Status badge */}

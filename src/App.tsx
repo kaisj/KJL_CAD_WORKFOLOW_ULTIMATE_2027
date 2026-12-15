@@ -5,6 +5,7 @@ import {
   Cable,
   Check,
   CheckCircle2,
+  ChevronDown,
   Command,
   PauseCircle,
   Play,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BridgeSdkView } from './components/bridge/BridgeSdkView';
+import { CadLauncher } from './components/bridge/CadLauncher';
 import { CadSessionBadge } from './components/bridge/CadSessionBadge';
 import { GlobalNlpAssistant } from './components/nlp/GlobalNlpAssistant';
 import { NlpStudioView } from './components/nlp/NlpStudioView';
@@ -624,21 +626,27 @@ export default function App() {
 
       {/* Top Bar: Brand — Segmented Nav — Primary Action */}
       <header className="relative z-30 h-14 shrink-0 flex items-center justify-between gap-4 px-4 sm:px-6 border-b border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl">
-        <button
-          type="button"
-          onClick={() => setActiveTab('workflows')}
-          className="flex items-center gap-2.5 group shrink-0"
-          title="KJL Workflows Studio"
-        >
-          <span className="relative grid place-items-center w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 text-white shadow-lg shadow-violet-600/30 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
-            <Workflow className="w-4 h-4" />
-          </span>
-          <span className="text-sm sm:text-base font-bold tracking-tight whitespace-nowrap font-display">
-            KJL <span className="text-gradient">Workflows Studio</span>
-          </span>
-        </button>
+        {/* Brand + collapsible workspace nav: tabs unfold on hover to free header space */}
+        <div className="group flex items-center gap-1.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setActiveTab('workflows')}
+            className="flex items-center gap-2.5 group/logo shrink-0"
+            title="KJL Workflows Studio — survoler pour afficher les modules"
+          >
+            <span className="relative grid place-items-center w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 text-white shadow-lg shadow-violet-600/30 transition-transform duration-300 group-hover/logo:scale-110 group-hover/logo:rotate-6">
+              <Workflow className="w-4 h-4" />
+            </span>
+            <span className="text-sm sm:text-base font-bold tracking-tight whitespace-nowrap font-display hidden sm:inline">
+              KJL <span className="text-gradient">Workflows Studio</span>
+            </span>
+            <ChevronDown className="hidden md:block w-3.5 h-3.5 text-[color:var(--text-muted)] transition-transform duration-300 group-hover:rotate-180" />
+          </button>
 
-        <nav className="hidden md:flex items-center gap-1 p-1 rounded-xl border border-[color:var(--panel-border)] bg-[color:var(--field-bg)]">
+          <nav
+            className="hidden md:flex items-center gap-1 p-0 rounded-xl border border-transparent bg-[color:var(--field-bg)] max-w-0 opacity-0 overflow-hidden whitespace-nowrap transition-all duration-300 ease-out group-hover:max-w-[520px] group-hover:opacity-100 group-hover:p-1 group-hover:border-[color:var(--panel-border)] group-focus-within:max-w-[520px] group-focus-within:opacity-100 group-focus-within:p-1 group-focus-within:border-[color:var(--panel-border)]"
+            aria-label="Modules du studio"
+          >
           {WORKSPACE_TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -666,7 +674,8 @@ export default function App() {
               </button>
             );
           })}
-        </nav>
+          </nav>
+        </div>
 
         {/* Mobile compact nav */}
         <nav className="flex md:hidden items-center gap-1">
@@ -687,7 +696,8 @@ export default function App() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
+          <CadLauncher />
           <CadSessionBadge />
           {activeTab === 'workflows' ? (
             isRunning ? (

@@ -10,6 +10,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { CadColorControl } from '../shared/CadColorControl';
 import {
   AUTOCAD_ENTITY_SELECT_OPTIONS,
   getAutoCadEntityMeta,
@@ -503,6 +504,25 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                     onChange={(v) => updateConfig({ lineweight: v })}
                   />
                 </div>
+                <CadColorControl
+                  label="Couleur"
+                  allowRgb={false}
+                  value={
+                    cfg.colorIndex === 256
+                      ? 'ByLayer'
+                      : cfg.colorIndex === 0
+                      ? 'ByBlock'
+                      : String(cfg.colorIndex ?? 256)
+                  }
+                  onChange={(c) => {
+                    if (c === 'ByLayer') updateConfig({ colorIndex: 256 });
+                    else if (c === 'ByBlock') updateConfig({ colorIndex: 0 });
+                    else {
+                      const idx = parseInt(c, 10);
+                      if (!Number.isNaN(idx)) updateConfig({ colorIndex: idx });
+                    }
+                  }}
+                />
                 <FieldInput
                   label="Type de ligne"
                   value={cfg.linetype ?? 'ByLayer'}
@@ -530,6 +550,15 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
                     onChange={(v) => updateConfig({ lineweight: v })}
                   />
                 </div>
+                <CadColorControl
+                  label="Couleur du calque"
+                  allowRgb={false}
+                  value={String(cfg.colorIndex ?? 4)}
+                  onChange={(c) => {
+                    const idx = parseInt(c, 10);
+                    if (!Number.isNaN(idx)) updateConfig({ colorIndex: idx });
+                  }}
+                />
                 <FieldCheckbox
                   label="Calque traçable (Plot)"
                   checked={Boolean(cfg.isPlottable)}
