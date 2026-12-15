@@ -2,6 +2,8 @@ import React, { useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
+  ChevronsLeft,
+  ChevronsRight,
   Code2,
   Copy,
   FileCode2,
@@ -53,6 +55,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
   onDuplicateNode,
   onQuickChainNode,
 }) => {
+  const [collapsed, setCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<'params' | 'contract' | 'output'>('params');
   const [pgpSearch, setPgpSearch] = useState('');
   const [aiScriptPrompt, setAiScriptPrompt] = useState('');
@@ -73,9 +76,44 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
       .slice(0, 15);
   }, [pgpAliases, pgpSearch]);
 
+  if (collapsed) {
+    return (
+      <aside className="w-14 shrink-0 border-l border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl flex flex-col items-center pt-3 gap-3">
+        <button
+          type="button"
+          onClick={() => setCollapsed(false)}
+          title="Déplier l'inspecteur d'étape"
+          className="w-9 h-9 rounded-full grid place-items-center border border-[color:var(--panel-border)] bg-[color:var(--field-bg)] text-[color:var(--text-secondary)] hover:text-violet-500 hover:border-violet-500/50 transition-all lift"
+        >
+          <ChevronsLeft className="w-4 h-4" />
+        </button>
+        <span
+          className="text-[9px] font-bold uppercase tracking-[0.2em] text-[color:var(--text-muted)]"
+          style={{ writingMode: 'vertical-rl' }}
+        >
+          Inspecteur d'étape
+        </span>
+      </aside>
+    );
+  }
+
   if (!node) {
     return (
-      <aside className="w-80 xl:w-96 shrink-0 border-l border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl p-6 flex flex-col items-center justify-center text-center">
+      <aside className="w-80 xl:w-96 shrink-0 border-l border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl flex flex-col min-h-0">
+        <div className="px-4 py-2.5 border-b border-[color:var(--panel-border)] flex items-center justify-between shrink-0">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-[color:var(--text-muted)]">
+            Inspecteur d'étape
+          </span>
+          <button
+            type="button"
+            onClick={() => setCollapsed(true)}
+            title="Réduire l'inspecteur d'étape"
+            className="w-7 h-7 rounded-full grid place-items-center border border-[color:var(--panel-border)] bg-[color:var(--field-bg)] text-[color:var(--text-secondary)] hover:text-violet-500 hover:border-violet-500/50 transition-all"
+          >
+            <ChevronsRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+        <div className="flex-1 flex flex-col items-center justify-center text-center p-6">
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -91,6 +129,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
             Sélectionnez un nœud sur le canevas pour éditer ses paramètres, écrire du code AutoLISP / Python / C#, importer des alias .pgp ou inspecter ses données de sortie.
           </p>
         </motion.div>
+        </div>
       </aside>
     );
   }
@@ -144,6 +183,20 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
 
   return (
     <aside className="w-80 xl:w-96 shrink-0 border-l border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl flex flex-col min-h-0">
+      {/* Inspector title bar with round collapse toggle */}
+      <div className="px-4 py-2.5 border-b border-[color:var(--panel-border)] flex items-center justify-between shrink-0">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-[color:var(--text-muted)]">
+          Inspecteur d'étape
+        </span>
+        <button
+          type="button"
+          onClick={() => setCollapsed(true)}
+          title="Réduire l'inspecteur d'étape"
+          className="w-7 h-7 rounded-full grid place-items-center border border-[color:var(--panel-border)] bg-[color:var(--field-bg)] text-[color:var(--text-secondary)] hover:text-violet-500 hover:border-violet-500/50 transition-all"
+        >
+          <ChevronsRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
       {/* Node Identity Header */}
       <div className="p-4 border-b border-[color:var(--panel-border)] space-y-3">
         <div className="flex items-center justify-between gap-2">
