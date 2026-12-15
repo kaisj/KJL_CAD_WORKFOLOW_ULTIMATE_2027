@@ -938,6 +938,7 @@ export default function App() {
               onDeleteNode={handleDeleteNode}
               onDuplicateNode={handleDuplicateNode}
               onQuickChainNode={handleQuickChainNode}
+              onDeselectNode={() => setSelectedNodeId(null)}
             />
           </div>
 

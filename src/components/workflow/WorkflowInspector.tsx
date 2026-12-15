@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -43,6 +43,7 @@ interface WorkflowInspectorProps {
     sourcePort: 'out' | 'true' | 'false',
     targetType: WorkflowNodeType
   ) => void;
+  onDeselectNode: () => void;
 }
 
 export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
@@ -54,6 +55,7 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
   onDeleteNode,
   onDuplicateNode,
   onQuickChainNode,
+  onDeselectNode,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<'params' | 'contract' | 'output'>('params');
@@ -75,6 +77,11 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
       )
       .slice(0, 15);
   }, [pgpAliases, pgpSearch]);
+
+  // Auto open/close: node selected -> expand, node deselected -> collapse
+  useEffect(() => {
+    setCollapsed(!node?.id);
+  }, [node?.id]);
 
   if (collapsed) {
     return (
@@ -182,7 +189,15 @@ export const WorkflowInspector: React.FC<WorkflowInspectorProps> = ({
   };
 
   return (
-    <aside className="w-80 xl:w-96 shrink-0 border-l border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl flex flex-col min-h-0">
+    <aside
+      className="w-80 xl:w-96 shrink-0 border-l border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] backdrop-blur-xl flex flex-col min-h-0"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          onDeselectNode();
+        }
+      }}
+    >
       {/* Inspector title bar with round collapse toggle */}
       <div className="px-4 py-2.5 border-b border-[color:var(--panel-border)] flex items-center justify-between shrink-0">
         <span className="text-[11px] font-bold uppercase tracking-widest text-[color:var(--text-muted)]">
