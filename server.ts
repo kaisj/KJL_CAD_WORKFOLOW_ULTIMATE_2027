@@ -509,6 +509,29 @@ async function startServer() {
     return headers;
   }
 
+  // Scan all plugin ports and return the first live bridge base URL (zero-config discovery)
+  async function findLiveBridgeHost(manualToken?: string): Promise<string | null> {
+    for (let port = BRIDGE_PORT_MIN; port <= BRIDGE_PORT_MAX; port++) {
+      const base = `http://127.0.0.1:${port}`;
+      try {
+        const controller = new AbortController();
+        const t = setTimeout(() => controller.abort(), 700);
+        const resp = await fetch(`${base}/cad/health`, {
+          headers: bridgeHeaders(base, manualToken),
+          signal: controller.signal,
+        });
+        clearTimeout(t);
+        if (resp.ok) {
+          const data = await resp.json().catch(() => ({}));
+          if (data.connected !== false) return base;
+        }
+      } catch {
+        /* next port */
+      }
+    }
+    return null;
+  }
+
   // Workflow node type -> plugin /cad/* route (KJLProToolsBridge .NET)
   const NODE_TO_CAD_ROUTE: Record<string, string> = {
     source_query_entities: '/cad/check_objects',
@@ -739,21 +762,66 @@ async function startServer() {
       }
     }
 
-    try {
+    const payload = {
+      ...(node?.config && typeof node.config === 'object' ? node.config : {}),
+      ...(inputPayload && typeof inputPayload === 'object' ? inputPayload : {}),
+    };
+
+    const attempt = async (targetHost: string) => {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 30000);
-      const payload = {
-        ...(node?.config && typeof node.config === 'object' ? node.config : {}),
-        ...(inputPayload && typeof inputPayload === 'object' ? inputPayload : {}),
-      };
-      const resp = await fetch(`${hostUrl}${cadRoute}`, {
-        method: 'POST',
-        headers: bridgeHeaders(hostUrl, authToken),
-        signal: controller.signal,
-        body: JSON.stringify(payload),
-      });
-      clearTimeout(timeout);
-      const data = await resp.json().catch(() => ({}));
+      try {
+        const resp = await fetch(`${targetHost}${cadRoute}`, {
+          method: 'POST',
+          headers: bridgeHeaders(targetHost, authToken),
+          signal: controller.signal,
+          body: JSON.stringify(payload),
+        });
+        const data = await resp.json().catch(() => ({}));
+        return { resp, data, netErr: null as any };
+      } catch (err: any) {
+        return { resp: null as any, data: {} as any, netErr: err };
+      } finally {
+        clearTimeout(timeout);
+      }
+    };
+
+    try {
+      let usedHost = hostUrl;
+      let { resp, data, netErr } = await attempt(hostUrl);
+
+      // Zero-config recovery: configured host unreachable -> scan plugin ports once
+      if (netErr && netErr?.name !== 'AbortError') {
+        const recovered = await findLiveBridgeHost(authToken);
+        if (recovered && recovered !== hostUrl) {
+          usedHost = recovered;
+          const retry = await attempt(recovered);
+          resp = retry.resp;
+          data = retry.data;
+          netErr = retry.netErr;
+        }
+      }
+
+      if (netErr) {
+        const isAbort = netErr?.name === 'AbortError';
+        const errMsg = isAbort
+          ? `Delai depasse (>30s) lors de l'execution de « ${nodeLabel} » dans AutoCAD.`
+          : `Impossible de joindre le Bridge AutoCAD (${usedHost}). Verifiez X-KJL-Token / NETLOAD.`;
+        pushBridgeTerminalLog(
+          'ERROR',
+          `BridgeExec:${nodeLabel}`,
+          errMsg,
+          netErr?.stack || String(netErr),
+          isAbort ? 'BRIDGE_TIMEOUT' : 'ECONNREFUSED'
+        );
+        return res.status(502).json({
+          ok: false,
+          error: errMsg,
+          errorCode: isAbort ? 'BRIDGE_TIMEOUT' : 'ECONNREFUSED',
+          stackTrace: netErr?.stack || String(netErr),
+        });
+      }
+
       const pluginOk = data.success !== false && data.ok !== false && !data.error;
       if (!resp.ok || !pluginOk) {
         const errMsg = data.error || `Erreur Bridge HTTP ${resp.status}`;
@@ -771,29 +839,30 @@ async function startServer() {
           stackTrace: data.stackTrace,
         });
       }
-      pushBridgeTerminalLog('INFO', `BridgeExec:${nodeLabel}`, `OK via ${cadRoute}`);
+      pushBridgeTerminalLog('INFO', `BridgeExec:${nodeLabel}`, `OK via ${cadRoute} (${usedHost})`);
       return res.json({
         ok: true,
         output: data.output ?? data.result ?? data,
         message: data.message || `Execute sur AutoCAD via ${cadRoute}`,
         bridgeRoute: cadRoute,
+        hostUrl: usedHost,
       });
     } catch (err: any) {
       const isAbort = err?.name === 'AbortError';
       const errMsg = isAbort
         ? `Delai depasse (>30s) lors de l'execution de « ${nodeLabel} » dans AutoCAD.`
-        : `Impossible de joindre le Bridge AutoCAD (${hostUrl}). Verifiez X-KJL-Token / NETLOAD.`;
+        : `Erreur interne Bridge (${hostUrl}).`;
       pushBridgeTerminalLog(
         'ERROR',
         `BridgeExec:${nodeLabel}`,
         errMsg,
         err?.stack || String(err),
-        isAbort ? 'BRIDGE_TIMEOUT' : 'ECONNREFUSED'
+        isAbort ? 'BRIDGE_TIMEOUT' : 'BRIDGE_INTERNAL'
       );
       return res.status(502).json({
         ok: false,
         error: errMsg,
-        errorCode: isAbort ? 'BRIDGE_TIMEOUT' : 'ECONNREFUSED',
+        errorCode: isAbort ? 'BRIDGE_TIMEOUT' : 'BRIDGE_INTERNAL',
         stackTrace: err?.stack || String(err),
       });
     }
@@ -1032,6 +1101,42 @@ async function startServer() {
     }
   }
 
+  // Auto-connect / auto-launch the CAD bridge on startup (zero manual steps)
+  const autoStartBridge = async () => {
+    if (process.env.KJL_AUTO_BRIDGE === '0') return;
+    try {
+      const instances = await bridgeInstancesSnapshot();
+      if (instances.length > 0) {
+        console.log(
+          `  AutoCAD bridge connecte : ${instances.map((i) => i.baseUrl).join(', ')}`
+        );
+        return;
+      }
+      const versions = await discoverAutocadInstallations();
+      const acad = versions.filter((v) =>
+        ['acad.exe', 'acadlt.exe'].includes(path.basename(String(v.exePath)).toLowerCase())
+      );
+      if (!acad.length) {
+        console.log('  Aucun AutoCAD detecte — le bridge restera inactif.');
+        return;
+      }
+      acad.sort((a, b) => String(b.name).localeCompare(String(a.name)));
+      const target = acad.find((v) => v.isRunning) || acad[0];
+      const child = spawn(String(target.exePath), [], {
+        cwd: target.installDir || path.dirname(String(target.exePath)),
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: false,
+      });
+      child.unref();
+      console.log(
+        `  AutoCAD lance automatiquement (${target.name}, PID ${child.pid}) — le bridge KJL se connectera au chargement du plugin.`
+      );
+    } catch (err) {
+      console.log('  Auto-bridge: verification au demarrage impossible.', err);
+    }
+  };
+
   const server = app.listen(PORT, '0.0.0.0', () => {
     const cyan = '\x1b[36m';
     const reset = '\x1b[0m';
@@ -1044,6 +1149,7 @@ async function startServer() {
       console.log(`  ${cyan}➜${reset}  Network: ${cyan}http://${ip}:${PORT}/${reset}`);
     }
     console.log('');
+    setTimeout(autoStartBridge, 4000);
   });
   server.on('error', (err: NodeJS.ErrnoException) => {
     if (err.code === 'EADDRINUSE') {

@@ -335,6 +335,44 @@ export const WorkflowGraphCanvas: React.FC<WorkflowGraphCanvasProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedEdgeId, selectedNodeId, onDeleteEdge, onDeleteNode]);
 
+  // Escape: cancel in-progress action first, then clear selections step by step
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const activeTag = document.activeElement?.tagName.toLowerCase();
+      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
+      if (connecting) {
+        setConnecting(null);
+        return;
+      }
+      if (quickChainMenu) {
+        setQuickChainMenu(null);
+        setQuickChainSearch('');
+        return;
+      }
+      if (selectedEdgeId) {
+        setSelectedEdgeId(null);
+        return;
+      }
+      if (multiSelectedIds.length > 0) {
+        setMultiSelectedIds([]);
+        return;
+      }
+      if (selectedNodeId) {
+        onSelectNode(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    connecting,
+    quickChainMenu,
+    selectedEdgeId,
+    multiSelectedIds,
+    selectedNodeId,
+    onSelectNode,
+  ]);
+
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('[data-quick-chain-menu]')) {
       return;

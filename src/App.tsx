@@ -614,6 +614,15 @@ export default function App() {
     [bridgeConfig, notify]
   );
 
+  // Zero-config: auto-probe the CAD bridge once on app startup
+  const didAutoProbeBridge = useRef(false);
+  useEffect(() => {
+    if (didAutoProbeBridge.current) return;
+    didAutoProbeBridge.current = true;
+    const t = setTimeout(() => handleProbeBridge(true), 800);
+    return () => clearTimeout(t);
+  }, [handleProbeBridge]);
+
   const selectedNode = workflow.nodes.find((n) => n.id === selectedNodeId) ?? null;
 
   return (
